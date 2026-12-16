@@ -10,18 +10,14 @@ Step-by-step instructions for actions the student performs on their own machine.
 **When:** Before taking screenshots (T-11). **Urgency:** Soon.
 
 1. **Install Node.js 22 or later** from https://nodejs.org. Check: `node --version` prints v22 or higher.
-2. **Get the code:**
+2. **Get the code and create your `.env` file first.** The `.env` file must exist **before** `npm install`, because installing runs `prisma generate`, which fails when `DATABASE_URL` is missing (issue AUD-01; the project README currently gives these two steps in the wrong order).
    ```bash
    git clone https://github.com/ChavindaWijethilake/pet-clinic-management-system.git
    cd pet-clinic-management-system
-   npm install
-   ```
-   If npm reports blocked install scripts for `prisma`, `@prisma/engines` or `esbuild`, approve them when asked, then run `npm install` again.
-3. **Create your `.env` file:** copy `.env.example` to `.env`.
-   ```bash
    cp .env.example .env
    ```
-   Generate a secret with `npx @better-auth/cli secret` and paste it as `BETTER_AUTH_SECRET`. Set `BETTER_AUTH_URL="http://localhost:3000"`. Set `CRON_SECRET` to any long random text. Leave the AI and email values empty for now.
+3. **Install packages:** `npm install`. If npm reports blocked install scripts for `prisma`, `@prisma/engines` or `esbuild`, approve them when asked, then run `npm install` again. Expected: it finishes with "Generated Prisma Client".
+   Then edit `.env`: generate a secret with `npx @better-auth/cli secret` and paste it as `BETTER_AUTH_SECRET`. Set `BETTER_AUTH_URL="http://localhost:3000"`. Set `CRON_SECRET` to any long random text. Leave the AI and email values empty for now.
 4. **Start the local database** (no PostgreSQL installation needed):
    ```bash
    npm run db:dev

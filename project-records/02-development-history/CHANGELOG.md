@@ -4,7 +4,8 @@ Changes per commit on the repository, newest first.
 
 ## Unreleased (branch `docs/project-records`)
 
-- docs: add `project-records/` documentation system and the preserved KU interim report template.
+- docs: add `project-records/` documentation system and the preserved KU interim report template (`e908e93`, pull request #1).
+- docs: codebase audit, feature matrix, security and database-readiness reviews (branch `docs/codebase-audit`).
 
 ## `main`
 

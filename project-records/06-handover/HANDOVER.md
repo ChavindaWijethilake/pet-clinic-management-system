@@ -44,7 +44,9 @@ Every functional area of the proposal (FR-01..18) is implemented. Verified by au
 
 ## 8. Outstanding technical problems
 
-See `02-development-history/BUGS_AND_ISSUES.md`. Main ones: AI assistant lacks retrieval (proposal deviation); consultation edits overwrite text; AI and email never tested live; IP-based rate limiting needs configuration when deployed; two specification documents are truncated.
+A codebase audit (16 Dec 2026) found 13 issues: 2 High, 4 Medium, 7 Low (`CODEBASE_REVIEW.md`, `SECURITY_REVIEW.md`). High: the README setup order makes `npm install` fail on a fresh clone; integration tests crash instead of skipping without a test database. None lets a user see another user's or clinic's records. Database readiness for the student's computer: **almost ready** (`DATABASE_READINESS_REVIEW.md`). Per-feature status: `FEATURE_IMPLEMENTATION_MATRIX.md`.
+
+See also `02-development-history/BUGS_AND_ISSUES.md`. Main ones: AI assistant lacks retrieval (proposal deviation); consultation edits overwrite text; AI and email never tested live; IP-based rate limiting needs configuration when deployed; two specification documents are truncated.
 
 ## 9. Decisions needing approval
 

@@ -13,6 +13,7 @@ Recommended order as of 16 December 2026. Development work is listed separately 
 
 | # | Task | Why | Size |
 |---|---|---|---|
+| D-0 | Fix AUD-01, AUD-02, AUD-03 (setup order, tests without a database, pure functions out of database modules) — safe, no database needed | Student setup and clean test runs | Small |
 | D-1 | Draft report diagrams from the actual code: architecture, ER diagram, use-case diagram, booking and consent sequence diagrams | Design chapter (M3 milestone, 17 Dec 2026) has no diagrams | Medium |
 | D-2 | Fill the interim report draft chapters 2–5 from verified facts | Interim deadline 22 Jan 2027 | Large |
 | D-3 | Dashboard tests | Only area without dedicated tests | Small |
