@@ -1,6 +1,6 @@
 # shadcn/ui compatibility review
 
-Reviewed 16 December 2026 against `package.json`, `package-lock.json`, `tsconfig.json`, `src/app/globals.css` and `src/components/`. Sources: REF-07, REF-08 and REF-09 in `UI_REFERENCE_REGISTER.md`. **No packages were installed during this review.**
+Reviewed 16 December 2026 against `package.json`, `package-lock.json`, `tsconfig.json`, `src/app/globals.css` and `src/components/`. Sources: REF-07, REF-08 and REF-09 in `UI_REFERENCE_REGISTER.md`. **No packages were installed during this review.** Section 1 records the state before the redesign; the only package added afterwards is `lucide-react` (section 4).
 
 ## 1. Current front-end dependencies
 
@@ -12,7 +12,7 @@ Reviewed 16 December 2026 against `package.json`, `package-lock.json`, `tsconfig
 | Tailwind CSS | 4.3.3 (`@tailwindcss/turbopack` 4.3.3) | CSS-first configuration via `@theme` in `globals.css`; no `tailwind.config.*` file |
 | UI primitives | **none** | No Radix UI, Base UI, Headless UI or React Aria |
 | Class helpers | **none** | A local `cx()` joins class names; no `clsx`, `tailwind-merge` or `class-variance-authority` |
-| Icons | **none** (inline SVGs) | `lucide-react` not installed |
+| Icons | **none** (inline SVGs) | `lucide-react` not installed at review time; added in Phase 2 (section 4) |
 | Animation | CSS keyframes in `globals.css` | No `tw-animate-css` |
 | shadcn config | **none** | No `components.json` |
 | Existing component kit | `src/components/ui.tsx` (Button, ButtonLink, Card, Badge, Alert, Field, Input, Select, Textarea, Table, EmptyState, PageHeader, StatCard), `form-bits.tsx`, `select.tsx` | |
@@ -47,7 +47,7 @@ shadcn/ui is used as a **pattern reference**. The component names and props foll
 | Table | Yes | Already in `ui.tsx`. |
 | Input, Textarea, Field, Label | Yes | Already in `ui.tsx` (`Field`). Gets a stronger border. |
 | Select | Yes | **Keep native `<select>`** (see risk above). |
-| Dialog / Alert Dialog | Yes (confirmations) | `ConfirmDialog` on native `<dialog>`. |
+| Dialog / Alert Dialog | Yes (confirmations) | `ConfirmButton` (confirmation dialog) on native `<dialog>`. |
 | Sheet | Yes (mobile navigation) | `MobileNav` on native `<dialog>`. |
 | Sidebar | Yes | Already in `AppShell`. Restyled, not replaced. |
 | Tabs | Yes (health history filter) | Small local WAI-ARIA component. |

@@ -32,7 +32,7 @@ No stock photographs, commercial screenshots or third-party illustrations are us
 
 - Colour tokens, including the WCAG fixes (`muted`, `-ink` status shades, `line-strong`), are based on the project's design guide.
 - The "calm clinical" visual direction, the panel/stat-row/timeline system and the species avatars.
-- `ConfirmDialog`, `MobileNav` and `Tabs` built on native HTML elements.
+- `ConfirmButton` (confirmation dialog), `MobileNav` and `Tabs` built on native HTML elements.
 - The day-agenda layout and the SOAP-grouped consultation form, built from the project's own data fields.
 - The logo mark and home-page illustrations (earlier work).
 

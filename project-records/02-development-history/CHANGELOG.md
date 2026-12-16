@@ -7,6 +7,13 @@ Changes per commit on the repository, newest first.
 - docs: add `project-records/` documentation system and the preserved KU interim report template (`e908e93`, pull request #1).
 - docs: codebase audit, feature matrix, security and database-readiness reviews (branch `docs/codebase-audit`).
 
+## Unreleased (branch `feature/ui-ux-redesign`)
+
+- docs: UI/UX research, design system and page reference mapping (`f80d903`).
+- feat: interface redesign with a shared design system, icons (`lucide-react`), confirmation dialogs for sensitive actions, mobile navigation drawer, patient timeline and clinic day agenda; development-only component gallery. No server, database or API changes.
+- docs: UI review, test evidence, screenshots, design rationale, database readiness verdict and UI handover.
+- Includes the commits of `feature/visitor-page-illustrations` (pull request #2) and `docs/codebase-audit`.
+
 ## `main`
 
 | Date | Commit | Type | Summary |

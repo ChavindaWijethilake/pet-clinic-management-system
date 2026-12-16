@@ -119,4 +119,12 @@ Key facts taken from these pages:
   - The 24 × 24 CSS px wording of 2.5.8 was not in the truncated text read. It should be confirmed on the W3C *Understanding* page before it is quoted in the report.
 
 ## C. Project's own sources (not external)
-- `# UIUX DESIGN GUIDE.txt` (project specification): source of the original palette (primary `#176B65`), typography suggestions, page lists and the required confirmation, loading, empty and error states.
+- `# UIUX DESIGN GUIDE.txt` (project specification, kept with the student's planning notes outside this repository, not committed here): source of the original palette (primary `#176B65`), typography suggestions, page lists and the required confirmation, loading, empty and error states.
+
+## D. Reference audit (16 December 2026, final review)
+
+- Every entry was re-read against the implementation. Observations are limited to what was seen on the recorded date; no product was used with an account, and no formal user testing of any commercial product took place.
+- REF-01 was viewed in a browser because the text fetch returned 403 (recorded in the entry). No screenshot of it was kept or committed.
+- REF-11 is identified only (no specific observation is relied on).
+- WCAG 2.2 success criterion 2.5.8 (target size): its exact wording was **not** read for this work. The 32–40 px control heights are a project choice; quote the criterion only after reading it at REF-13.
+- No colours, fonts, logos, images, screenshots or wording of the referenced products are used in the application (see `ASSET_AND_ATTRIBUTION_REGISTER.md`).

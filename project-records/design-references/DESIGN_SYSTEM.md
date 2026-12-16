@@ -105,7 +105,7 @@ The base colours (`success`, `warning`, `danger`) are kept from the design guide
 | **Badge / StatusBadge** | Small pill with **icon + text**. Status is never shown by colour alone (WCAG 1.4.1). |
 | **Alert** | Icon + text, tinted background, `role="status"` (or `alert` for errors). |
 | **EmptyState** | Icon, one-line title, optional explanation and one next action. |
-| **ConfirmDialog** | Native `<dialog>` modal for destructive or sensitive actions (cancel appointment, withdraw consent, archive pet, suspend clinic or user, deactivate staff). The title names the object affected. The safe action has focus by default. The design guide (§13) requires confirmation for these actions. |
+| **ConfirmButton** (confirmation dialog) | Native `<dialog>` modal for destructive or sensitive actions (cancel appointment, withdraw consent, archive pet, suspend clinic or user, deactivate staff). The title names the object affected. The safe action has focus by default. The design guide (§13) requires confirmation for these actions. |
 | **Tabs** | WAI-ARIA tabs pattern (`tablist`, `tab`, `tabpanel`, arrow-key navigation). Used for filtering a pet's health history. |
 | **PetAvatar** | A round avatar with a species icon (dog, cat, bird, rabbit, paw for other) on a brand tint. It is decorative (`aria-hidden`), because the pet's name is always shown beside it. |
 | **PetIdentity** | Avatar + name (h1) + "Species · breed · sex · age" line + key facts. Shared by the owner pet profile and the vet patient chart. |
@@ -156,4 +156,18 @@ The base colours (`success`, `warning`, `danger`) are kept from the design guide
 - **No route-level `loading.tsx`:** project testing found that streaming makes `notFound()` return HTTP 200 instead of 404, so route-level skeletons are deliberately not used.
 - **Empty:** the `EmptyState` component on every list.
 - **Error:** the existing `error.tsx` (no technical detail), field-level messages and form-level alerts.
-- **Confirmation:** `ConfirmDialog` for the sensitive actions listed in section 6. Success messages use a success alert.
+- **Confirmation:** `ConfirmButton` (confirmation dialog) for the sensitive actions listed in section 6. Success messages use a success alert.
+
+## Where each part lives (as implemented)
+
+| Part | File |
+|---|---|
+| Tokens, dialog and drawer styles, reduced motion, print | `src/app/globals.css` |
+| Button, Card, CardHeader, StatRow, DetailList, Badge, StatusBadge, Alert, Field, FieldGroup, Input, Select, Textarea, Table, EmptyState, PageHeader | `src/components/ui.tsx` |
+| Confirmation dialog | `src/components/confirm-button.tsx` (`ConfirmButton`) |
+| Tabs | `src/components/tabs.tsx` |
+| App shell, sidebar, mobile drawer, nav links | `src/components/app-shell.tsx`, `mobile-nav.tsx`, `nav-link.tsx` |
+| Pet header and avatar | `src/components/pet-identity.tsx` |
+| Health history and vaccinations due | `src/components/health-history.tsx`, `src/lib/ui-dates.ts` |
+| Clinic day agenda, owner appointment rows, date block, status timeline | `clinic-agenda.tsx`, `appointment-list.tsx`, `appointment-date.tsx`, `status-timeline.tsx` |
+| Live examples with fictional data (development only) | `src/app/ui-preview/page.tsx` |

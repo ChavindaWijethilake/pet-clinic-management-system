@@ -2,7 +2,7 @@
 
 Review of what the student's computer needs before a database is created. **No database was created, connected to, migrated or seeded for this review.** (Separately, the collaborator's machine already runs a local development database, used for the test runs in `TESTING_HISTORY.md`.)
 
-Reviewed 16 December 2026 on `main` at `ba8ad5f`.
+Reviewed 16 December 2026 on `main` at `ba8ad5f`, re-checked the same day on `feature/ui-ux-redesign` (section below).
 
 ## Configuration inspected
 
@@ -20,12 +20,27 @@ Reviewed 16 December 2026 on `main` at `ba8ad5f`.
 | Test database | `TEST_DATABASE_URL`, separate database or a separate schema (`?schema=pc_test`); `src/server/db.ts` honours `?schema=`. Migrations must be applied to it separately. Without it, integration test files currently **fail instead of skipping** (AUD-02). |
 | Local PostgreSQL options | (a) Install PostgreSQL 16+ for Windows; or (b) use Prisma's bundled local server: `npm run db:dev` (single-database server; use `template1` and the separate shadow port). |
 
+## Re-check after the UI redesign (16 December 2026, branch `feature/ui-ux-redesign`)
+
+The redesign changed no database-related file: `prisma/schema.prisma`, `prisma/migrations/`, `prisma.config.ts`, `prisma/seed.ts`, `src/server/db.ts` and `.env.example` are unchanged. One runtime dependency was added (`lucide-react`, icons only, no install script). Checks made again:
+
+| Item | Result |
+|---|---|
+| README setup order | Still runs `npm install` **before** `cp .env.example .env` (README lines 58–59). Following it on a clean machine fails at `postinstall` → `prisma generate` → `env("DATABASE_URL")`. **AUD-01 open.** |
+| Tests without a test database | Ran `vitest run` with `DATABASE_URL` and `TEST_DATABASE_URL` empty: 5 integration files **fail at import** ("DATABASE_URL is not set") instead of skipping, and so does `tests/unit/validation-and-helpers.test.ts` (it imports a data-access module that creates the client on load). 4 files and 39 tests passed. **AUD-02 and AUD-03 open.** |
+| `.env` ignored | `.gitignore` line 34 (`.env*`) covers `.env`; it is not tracked. |
+| Migrations | One migration (`20261215174640_init`), PostgreSQL only. |
+| Seed | Present, idempotent, fictional data. |
+| Node version | Still not declared (`engines` missing, AUD-12). |
+| PostgreSQL on the student's computer | Not yet chosen or installed. |
+
 ## Verdict
 
-**ALMOST READY.** Remaining items before the student sets up a database:
+**NOT READY.** The schema, migration, seed and environment template are in place, but a database should not be set up until these are done:
 
-1. Follow the corrected order: copy `.env.example` to `.env` **before** `npm install` (AUD-01). The records' setup guide (`03-my-responsibilities/MANUAL_ACTIONS_REQUIRED.md`) uses this order; the project README still needs the same fix.
-2. Choose PostgreSQL route (a) or (b) above.
-3. Expect `npm test` to show 5 failing integration files until `TEST_DATABASE_URL` is configured (AUD-02), or fix AUD-02 first.
+1. **Fix the README order (AUD-01):** copy `.env.example` to `.env` and fill in `DATABASE_URL` **before** `npm install`. Until then, follow `03-my-responsibilities/MANUAL_ACTIONS_REQUIRED.md`, which already uses the right order.
+2. **Choose and install PostgreSQL** (route (a) or (b) above).
+3. **Decide on AUD-02 / AUD-03:** either make the database-dependent test files skip cleanly without `TEST_DATABASE_URL`, or create the separate test database and apply migrations to it. Until then `npm test` reports failures that are not real defects.
+4. Optional: add `"engines": { "node": ">=22" }` (AUD-12).
 
-The final verdict and exact PowerShell steps are part of the final check (prompt 5).
+When items 1–3 are done the verdict can change to READY. No database was created, connected to or migrated for this review.

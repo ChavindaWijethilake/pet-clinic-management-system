@@ -2,7 +2,7 @@
 
 Permanent record of the Pet Clinic Management System project: what was agreed, what has been built, what has actually been verified, what the student still needs to do, and the academic report material.
 
-**Last updated:** 16 December 2026 (branch `docs/project-records`, based on `main` at `ba8ad5f`).
+**Last updated:** 16 December 2026 (branch `feature/ui-ux-redesign`).
 
 ## How to read these records
 
@@ -14,6 +14,7 @@ Permanent record of the Pet Clinic Management System project: what was agreed, w
 | `04-academic-report/` | Working report draft (KU template structure), references, figures, evidence | `README.md` |
 | `05-testing-and-evidence/` | Test cases, results, screenshots, known limitations | `TEST_RESULTS.md` |
 | `06-handover/` | A self-contained snapshot for an independent reviewer | `HANDOVER.md` |
+| `design-references/` | UI/UX research, design system, UI test evidence, screenshots and the UI handover | `UI_FINAL_HANDOVER.md` |
 
 ## Status vocabulary
 
