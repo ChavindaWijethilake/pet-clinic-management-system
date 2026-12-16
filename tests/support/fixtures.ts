@@ -22,15 +22,17 @@ type Db = typeof import("@/server/db").prisma;
 /** Creates an isolated set of records for one test file. Ids are random, so runs never collide. */
 export async function createWorld(prisma: Db) {
   const tag = randomUUID().slice(0, 8);
-  const user = (name: string, role: "PET_OWNER" | "CLINIC_STAFF") =>
+  const user = (name: string, role: "PET_OWNER" | "CLINIC_STAFF" | "PLATFORM_ADMIN") =>
     prisma.user.create({ data: { name, email: `${name}-${tag}@example.com`, role }, select: { id: true } });
 
-  const [owner, otherOwner, vetA, vetB, assistantB] = await Promise.all([
+  const [owner, otherOwner, vetA, vetB, assistantB, clinicAdminA, platformAdmin] = await Promise.all([
     user("owner", "PET_OWNER"),
     user("other-owner", "PET_OWNER"),
     user("vet-a", "CLINIC_STAFF"),
     user("vet-b", "CLINIC_STAFF"),
     user("assistant-b", "CLINIC_STAFF"),
+    user("clinic-admin-a", "CLINIC_STAFF"),
+    user("platform-admin", "PLATFORM_ADMIN"),
   ]);
 
   // Open every day so tests do not depend on which weekday they run.
@@ -57,6 +59,7 @@ export async function createWorld(prisma: Db) {
       { userId: vetA.id, clinicId: clinicA.id, role: "VET" },
       { userId: vetB.id, clinicId: clinicB.id, role: "VET" },
       { userId: assistantB.id, clinicId: clinicB.id, role: "ASSISTANT" },
+      { userId: clinicAdminA.id, clinicId: clinicA.id, role: "CLINIC_ADMIN" },
     ],
   });
 
@@ -74,7 +77,13 @@ export async function createWorld(prisma: Db) {
       platformRole: "CLINIC_STAFF",
       memberships: [{ clinicId: clinicB.id, roles: ["ASSISTANT"] }],
     },
+    clinicAdminA: {
+      userId: clinicAdminA.id,
+      platformRole: "CLINIC_STAFF",
+      memberships: [{ clinicId: clinicA.id, roles: ["CLINIC_ADMIN"] }],
+    },
+    platformAdmin: { userId: platformAdmin.id, platformRole: "PLATFORM_ADMIN", memberships: [] },
   } satisfies Record<string, Actor>;
 
-  return { clinicA: clinicA.id, clinicB: clinicB.id, pets: { rex: rex.id, bella: bella.id }, actors };
+  return { tag, clinicA: clinicA.id, clinicB: clinicB.id, pets: { rex: rex.id, bella: bella.id }, actors };
 }

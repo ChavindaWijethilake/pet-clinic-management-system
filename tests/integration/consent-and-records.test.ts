@@ -48,25 +48,25 @@ async function activeConsentId(clinicId: string) {
 }
 
 describe.skipIf(!process.env.TEST_DATABASE_URL)("consent-based record sharing", () => {
-  it("lets the vet who treated the pet see their own clinic's records", async () => {
+  it("TC-38 / TC-41 lets the vet who treated the pet see their own clinic's records", async () => {
     signInAs(world.actors.vetA);
     const record = await getVetPetHealth(world.clinicA, world.pets.rex);
     expect(record?.consultations).toHaveLength(1);
     expect(await lastAudit(world.actors.vetA.userId)).toMatchObject({ action: "HEALTH_RECORD_VIEWED" });
   });
 
-  it("denies another clinic's vet without consent, and audits the attempt", async () => {
+  it("TC-51 / SEC-06 denies another clinic's vet without consent, and audits the attempt", async () => {
     signInAs(world.actors.vetB);
     expect(await getVetPetHealth(world.clinicB, world.pets.rex)).toBeNull();
     expect(await lastAudit(world.actors.vetB.userId)).toMatchObject({ action: "ACCESS_DENIED", outcome: "DENIED" });
   });
 
-  it("does not let a vet use a clinic they do not work at", async () => {
+  it("TC-52 / SEC-03 does not let a vet use a clinic they do not work at", async () => {
     signInAs(world.actors.vetB);
     expect(await getVetPetHealth(world.clinicA, world.pets.rex)).toBeNull();
   });
 
-  it("shows full history to the receiving clinic after the owner grants consent", async () => {
+  it("TC-49 / TC-50 shows full history to the receiving clinic after the owner grants consent", async () => {
     signInAs(world.actors.owner);
     expect(await grantConsent({ petId: world.pets.rex, clinicId: world.clinicB, scope: "FULL_HISTORY" })).toEqual({ ok: true });
 
@@ -78,19 +78,19 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)("consent-based record sharing", 
     expect(actions.map((a) => a.action)).toContain("SHARED_RECORD_VIEWED");
   });
 
-  it("never shows clinical records to assistants, even with consent", async () => {
+  it("SEC-04 never shows clinical records to assistants, even with consent", async () => {
     signInAs(world.actors.assistantB);
     expect(await getVetPetHealth(world.clinicB, world.pets.rex)).toBeNull();
   });
 
-  it("refuses a second consent while one is current, and lets only the owner grant", async () => {
+  it("TC-54 refuses a second consent while one is current, and lets only the owner grant", async () => {
     signInAs(world.actors.owner);
     expect((await grantConsent({ petId: world.pets.rex, clinicId: world.clinicB, scope: "FULL_HISTORY" })).ok).toBe(false);
     signInAs(world.actors.otherOwner);
     expect((await grantConsent({ petId: world.pets.rex, clinicId: world.clinicB, scope: "FULL_HISTORY" })).ok).toBe(false);
   });
 
-  it("stops access immediately on withdrawal but keeps the consent row", async () => {
+  it("TC-53 / TC-55 stops access immediately on withdrawal but keeps the consent row", async () => {
     const consentId = await activeConsentId(world.clinicB);
     signInAs(world.actors.otherOwner);
     expect((await withdrawConsent(consentId)).ok).toBe(false); // not their pet
@@ -115,7 +115,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)("consent-based record sharing", 
     expect(record?.vaccinations).toHaveLength(1);
   });
 
-  it("lets only vets write consultations, and only at their own clinic", async () => {
+  it("TC-37 / TC-39 / TC-11 lets only vets write consultations, and only at their own clinic", async () => {
     const input = consultationSchema.parse({ petId: world.pets.rex, consultationDate: "2026-12-01", presentingComplaint: "Should not be saved" });
     const count = () => prisma.consultation.count({ where: { petId: world.pets.rex, presentingComplaint: "Should not be saved" } });
 

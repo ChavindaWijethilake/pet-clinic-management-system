@@ -23,7 +23,7 @@ beforeAll(async () => {
 });
 
 describe.skipIf(!process.env.TEST_DATABASE_URL)("appointment booking", () => {
-  it("books a free slot as PENDING with a status history entry", async () => {
+  it("TC-29 books a free slot as PENDING with a status history entry", async () => {
     signInAs(world.actors.owner);
     const result = await bookAppointment({ petId: world.pets.rex, clinicId: world.clinicA, startsAt: at("09:00"), reason: "Check-up" });
     expect(result.ok).toBe(true);
@@ -33,7 +33,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)("appointment booking", () => {
     expect(appt.statusHistory.map((h) => h.toStatus)).toEqual(["PENDING"]);
   });
 
-  it("lets only one of two simultaneous requests take the same slot", async () => {
+  it("TC-31 lets only one of two simultaneous requests take the same slot", async () => {
     signInAs(world.actors.owner);
     const startsAt = at("10:00");
     const results = await Promise.all([
@@ -48,7 +48,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)("appointment booking", () => {
     expect(active).toBe(1);
   });
 
-  it("is protected by the database even if application checks are bypassed", async () => {
+  it("TC-31 is protected by the database even if application checks are bypassed", async () => {
     const startsAt = new Date(at("11:00"));
     const row = {
       petId: world.pets.rex,
@@ -72,7 +72,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)("appointment booking", () => {
     expect(again.ok).toBe(true);
   });
 
-  it("rejects times that are not real slots, and pets the user does not own", async () => {
+  it("TC-30 / TC-31 rejects times that are not real slots, and pets the user does not own", async () => {
     signInAs(world.actors.owner);
     expect(await bookAppointment({ petId: world.pets.rex, clinicId: world.clinicA, startsAt: at("09:10"), reason: "x" })).toMatchObject({ ok: false, field: "startsAt" });
     expect(await bookAppointment({ petId: world.pets.rex, clinicId: world.clinicA, startsAt: at("20:00"), reason: "x" })).toMatchObject({ ok: false, field: "startsAt" });
@@ -81,7 +81,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)("appointment booking", () => {
     expect(await bookAppointment({ petId: world.pets.rex, clinicId: world.clinicA, startsAt: at("13:00"), reason: "x" })).toMatchObject({ ok: false, field: "petId" });
   });
 
-  it("hides one owner's appointment from another owner", async () => {
+  it("TC-32 / SEC-10 hides one owner's appointment from another owner", async () => {
     signInAs(world.actors.owner);
     const booked = await bookAppointment({ petId: world.pets.rex, clinicId: world.clinicA, startsAt: at("14:00"), reason: "Private" });
     if (!booked.ok) throw new Error(booked.message);
@@ -91,7 +91,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)("appointment booking", () => {
     expect((await cancelMyAppointment(booked.appointmentId)).ok).toBe(false);
   });
 
-  it("lets only staff of the clinic confirm an appointment", async () => {
+  it("TC-35 / TC-36 lets only staff of the clinic confirm an appointment", async () => {
     signInAs(world.actors.owner);
     const booked = await bookAppointment({ petId: world.pets.rex, clinicId: world.clinicA, startsAt: at("15:00"), reason: "Confirm me" });
     if (!booked.ok) throw new Error(booked.message);
