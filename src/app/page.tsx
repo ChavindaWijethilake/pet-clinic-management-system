@@ -2,6 +2,9 @@ import Link from "next/link";
 import { PublicFooter, PublicHeader } from "@/components/public-header";
 import { ValleyMap } from "@/components/home/valley-map";
 import { InView } from "@/components/home/in-view";
+import { PetLineup } from "@/components/home/pet-lineup";
+import { SchedulePreview } from "@/components/home/schedule-preview";
+import { CatIllustration } from "@/components/home/pets";
 import { getSession } from "@/server/auth";
 import { searchPublicClinics } from "@/server/dal/clinics";
 
@@ -68,6 +71,8 @@ export default async function HomePage() {
             <ValleyMap clinics={clinics} />
           </div>
         </section>
+
+        <PetLineup />
 
         {/* The owner's journey is a real sequence, so it is numbered */}
         <section className="mx-auto max-w-6xl px-4 py-20">
@@ -142,29 +147,33 @@ export default async function HomePage() {
         </section>
 
         {/* For clinics */}
-        <section className="mx-auto grid max-w-6xl gap-10 px-4 py-20 md:grid-cols-2">
+        <section className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-20 md:grid-cols-2">
           <div>
             <h2 className="font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">For clinic teams</h2>
             <p className="mt-3 max-w-md text-muted">
               Each clinic works in its own space. Clinics join through the platform administrator, who sets up the
               first clinic administrator account.
             </p>
+            <ul className="mt-8 space-y-4">
+              {forClinics.map((item) => (
+                <li key={item} className="flex gap-3 text-ink">
+                  <svg viewBox="0 0 20 20" aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-leaf">
+                    <path fill="currentColor" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm3.7-9.3-4.2 4.2a1 1 0 0 1-1.4 0l-1.8-1.8a1 1 0 1 1 1.4-1.4l1.1 1.1 3.5-3.5a1 1 0 1 1 1.4 1.4Z" />
+                  </svg>
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
           </div>
-          <ul className="space-y-4">
-            {forClinics.map((item) => (
-              <li key={item} className="flex gap-3 text-ink">
-                <svg viewBox="0 0 20 20" aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-leaf">
-                  <path fill="currentColor" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm3.7-9.3-4.2 4.2a1 1 0 0 1-1.4 0l-1.8-1.8a1 1 0 1 1 1.4-1.4l1.1 1.1 3.5-3.5a1 1 0 1 1 1.4 1.4Z" />
-                </svg>
-                <span>{item}</span>
-              </li>
-            ))}
-          </ul>
+          <SchedulePreview />
         </section>
 
         {!session && (
-          <section className="px-4 pb-20">
-            <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 rounded-[2rem] bg-brand-600 px-8 py-10 text-white sm:flex-row sm:items-center">
+          <InView className="px-4 pb-20 pt-16">
+            <div className="relative mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 rounded-[2rem] bg-brand-600 px-8 py-10 text-white sm:flex-row sm:items-center">
+              <div aria-hidden="true" className="pointer-events-none absolute -top-[5.5rem] right-10 h-[5.5rem] w-36 overflow-hidden sm:right-24">
+                <CatIllustration className="peek-cat pet-art h-auto w-36" />
+              </div>
               <div>
                 <h2 className="font-display text-2xl font-semibold sm:text-3xl">Start your pet&apos;s record today</h2>
                 <p className="mt-2 text-brand-100">Free for pet owners. It takes about a minute.</p>
@@ -176,7 +185,7 @@ export default async function HomePage() {
                 Create a free account
               </Link>
             </div>
-          </section>
+          </InView>
         )}
       </main>
       <PublicFooter />
