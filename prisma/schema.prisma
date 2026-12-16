@@ -1,0 +1,461 @@
+// Pet Clinic Management System - database schema (PostgreSQL, Prisma ORM 7)
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------------------------------------------------------------------------
+// Enumerations
+// ---------------------------------------------------------------------------
+
+/// Platform-level role. Clinic-specific roles are held in ClinicStaff.
+enum UserRole {
+  PLATFORM_ADMIN
+  PET_OWNER
+  CLINIC_STAFF
+}
+
+enum AccountStatus {
+  ACTIVE
+  SUSPENDED
+  DEACTIVATED
+}
+
+enum ClinicStatus {
+  PENDING
+  ACTIVE
+  SUSPENDED
+}
+
+/// Role a user holds at a particular clinic. One user may hold several.
+enum ClinicRole {
+  CLINIC_ADMIN
+  VET
+  ASSISTANT
+}
+
+enum StaffStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum Species {
+  DOG
+  CAT
+  BIRD
+  RABBIT
+  OTHER
+}
+
+enum PetSex {
+  MALE
+  FEMALE
+  UNKNOWN
+}
+
+enum AppointmentStatus {
+  PENDING
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+}
+
+enum ConsentStatus {
+  ACTIVE
+  WITHDRAWN
+}
+
+enum ConsentScope {
+  FULL_HISTORY
+  VACCINATIONS_ONLY
+}
+
+enum NotificationType {
+  APPOINTMENT_BOOKED
+  APPOINTMENT_CONFIRMED
+  APPOINTMENT_RESCHEDULED
+  APPOINTMENT_CANCELLED
+  VACCINATION_REMINDER
+  CONSENT_GRANTED
+  CONSENT_WITHDRAWN
+  ACCOUNT
+}
+
+enum DeliveryStatus {
+  PENDING
+  SENT
+  FAILED
+}
+
+enum AuditOutcome {
+  SUCCESS
+  DENIED
+  FAILED
+}
+
+// ---------------------------------------------------------------------------
+// Identity and access (User, Session, Account, Verification are used by Better Auth)
+// ---------------------------------------------------------------------------
+
+model User {
+  id            String        @id @default(uuid())
+  name          String
+  email         String        @unique
+  emailVerified Boolean       @default(false)
+  image         String?
+  phoneNumber   String?
+  role          UserRole      @default(PET_OWNER)
+  accountStatus AccountStatus @default(ACTIVE)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  sessions Session[]
+  accounts Account[]
+
+  staffMemberships     ClinicStaff[]
+  pets                 Pet[]
+  ownerAppointments    Appointment[]               @relation("AppointmentOwner")
+  vetAppointments      Appointment[]               @relation("AppointmentVet")
+  statusChanges        AppointmentStatusHistory[]
+  consultations        Consultation[]
+  vaccinationsGiven    Vaccination[]
+  consentsGranted      RecordSharingConsent[]
+  notifications        Notification[]
+  auditEvents          AuditLog[]
+
+  @@map("users")
+}
+
+model Session {
+  id        String   @id @default(uuid())
+  userId    String
+  token     String   @unique
+  expiresAt DateTime
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+/// Login methods. For email/password sign-in the hashed password is stored in `password`.
+model Account {
+  id                    String    @id @default(uuid())
+  userId                String
+  accountId             String
+  providerId            String
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("accounts")
+}
+
+model Verification {
+  id         String   @id @default(uuid())
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verifications")
+}
+
+// ---------------------------------------------------------------------------
+// Clinic management
+// ---------------------------------------------------------------------------
+
+model Clinic {
+  id                     String       @id @default(uuid())
+  name                   String
+  slug                   String       @unique
+  description            String?
+  addressLine            String
+  city                   String
+  phoneNumber            String?
+  email                  String?
+  latitude               Float?
+  longitude              Float?
+  status                 ClinicStatus @default(PENDING)
+  appointmentSlotMinutes Int          @default(30)
+  createdAt              DateTime     @default(now())
+  updatedAt              DateTime     @updatedAt
+
+  services      ClinicService[]
+  openingHours  ClinicOpeningHours[]
+  staff         ClinicStaff[]
+  appointments  Appointment[]
+  consultations Consultation[]
+  vaccinations  Vaccination[]
+  consents      RecordSharingConsent[]
+  auditEvents   AuditLog[]
+
+  @@index([city])
+  @@map("clinics")
+}
+
+model ClinicService {
+  id          String  @id @default(uuid())
+  clinicId    String
+  name        String
+  description String?
+  isActive    Boolean @default(true)
+
+  clinic Clinic @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+
+  @@unique([clinicId, name])
+  @@map("clinic_services")
+}
+
+/// Weekly opening hours. A day with no row is a closed day. Times are "HH:MM" in Sri Lanka time.
+model ClinicOpeningHours {
+  id        String @id @default(uuid())
+  clinicId  String
+  dayOfWeek Int // 0 = Sunday ... 6 = Saturday
+  opensAt   String
+  closesAt  String
+
+  clinic Clinic @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+
+  @@unique([clinicId, dayOfWeek])
+  @@map("clinic_opening_hours")
+}
+
+model ClinicStaff {
+  id        String      @id @default(uuid())
+  userId    String
+  clinicId  String
+  role      ClinicRole
+  status    StaffStatus @default(ACTIVE)
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Restrict)
+  clinic Clinic @relation(fields: [clinicId], references: [id], onDelete: Restrict)
+
+  @@unique([userId, clinicId, role])
+  @@index([clinicId])
+  @@map("clinic_staff")
+}
+
+// ---------------------------------------------------------------------------
+// Pets
+// ---------------------------------------------------------------------------
+
+model Pet {
+  id              String   @id @default(uuid())
+  ownerId         String
+  name            String
+  species         Species
+  breed           String?
+  dateOfBirth     DateTime? @db.Date
+  sex             PetSex   @default(UNKNOWN)
+  colour          String?
+  weightKg        Float?
+  microchipNumber String?  @unique
+  notes           String?
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  owner         User                   @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+  appointments  Appointment[]
+  consultations Consultation[]
+  vaccinations  Vaccination[]
+  consents      RecordSharingConsent[]
+
+  @@index([ownerId])
+  @@map("pets")
+}
+
+// ---------------------------------------------------------------------------
+// Appointments
+// ---------------------------------------------------------------------------
+
+model Appointment {
+  id                 String            @id @default(uuid())
+  petId              String
+  ownerId            String
+  clinicId           String
+  vetId              String?
+  startsAt           DateTime
+  endsAt             DateTime
+  reason             String
+  status             AppointmentStatus @default(PENDING)
+  cancellationReason String?
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+
+  pet           Pet                        @relation(fields: [petId], references: [id], onDelete: Restrict)
+  owner         User                       @relation("AppointmentOwner", fields: [ownerId], references: [id], onDelete: Restrict)
+  clinic        Clinic                     @relation(fields: [clinicId], references: [id], onDelete: Restrict)
+  vet           User?                      @relation("AppointmentVet", fields: [vetId], references: [id], onDelete: SetNull)
+  statusHistory AppointmentStatusHistory[]
+  consultation  Consultation?
+
+  @@index([clinicId, startsAt])
+  @@index([ownerId])
+  @@index([petId])
+  @@map("appointments")
+}
+
+model AppointmentStatusHistory {
+  id            String             @id @default(uuid())
+  appointmentId String
+  fromStatus    AppointmentStatus?
+  toStatus      AppointmentStatus
+  changedById   String
+  reason        String?
+  createdAt     DateTime           @default(now())
+
+  appointment Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  changedBy   User        @relation(fields: [changedById], references: [id], onDelete: Restrict)
+
+  @@index([appointmentId])
+  @@map("appointment_status_history")
+}
+
+// ---------------------------------------------------------------------------
+// Veterinary healthcare records
+// ---------------------------------------------------------------------------
+
+model Consultation {
+  id                  String   @id @default(uuid())
+  petId               String
+  clinicId            String
+  vetId               String
+  appointmentId       String?  @unique
+  consultationDate    DateTime
+  presentingComplaint String
+  observations        String?
+  assessment          String?
+  treatment           String?
+  medicationNotes     String?
+  followUpNotes       String?
+  weightKg            Float?
+  temperatureC        Float?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  pet         Pet          @relation(fields: [petId], references: [id], onDelete: Restrict)
+  clinic      Clinic       @relation(fields: [clinicId], references: [id], onDelete: Restrict)
+  vet         User         @relation(fields: [vetId], references: [id], onDelete: Restrict)
+  appointment Appointment? @relation(fields: [appointmentId], references: [id], onDelete: Restrict)
+
+  @@index([petId, consultationDate])
+  @@index([clinicId])
+  @@map("consultations")
+}
+
+model Vaccination {
+  id               String    @id @default(uuid())
+  petId            String
+  clinicId         String
+  administeredById String
+  vaccineName      String
+  administeredOn   DateTime  @db.Date
+  batchNumber      String?
+  dosage           String?
+  nextDueOn        DateTime? @db.Date
+  notes            String?
+  reminderSentAt   DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  pet            Pet    @relation(fields: [petId], references: [id], onDelete: Restrict)
+  clinic         Clinic @relation(fields: [clinicId], references: [id], onDelete: Restrict)
+  administeredBy User   @relation(fields: [administeredById], references: [id], onDelete: Restrict)
+
+  @@index([petId])
+  @@index([nextDueOn])
+  @@map("vaccinations")
+}
+
+// ---------------------------------------------------------------------------
+// Privacy and accountability
+// ---------------------------------------------------------------------------
+
+/// Owner consent allowing a receiving clinic to view a pet's records from other clinics.
+/// Rows are never deleted: withdrawal sets status WITHDRAWN and withdrawnAt.
+model RecordSharingConsent {
+  id          String        @id @default(uuid())
+  petId       String
+  ownerId     String
+  clinicId    String
+  scope       ConsentScope  @default(FULL_HISTORY)
+  status      ConsentStatus @default(ACTIVE)
+  grantedAt   DateTime      @default(now())
+  expiresAt   DateTime?
+  withdrawnAt DateTime?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  pet    Pet    @relation(fields: [petId], references: [id], onDelete: Restrict)
+  owner  User   @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+  clinic Clinic @relation(fields: [clinicId], references: [id], onDelete: Restrict)
+
+  @@index([petId, clinicId, status])
+  @@map("record_sharing_consents")
+}
+
+model Notification {
+  id              String           @id @default(uuid())
+  userId          String
+  type            NotificationType
+  subject         String
+  message         String
+  relatedEntityId String?
+  readAt          DateTime?
+  deliveryStatus  DeliveryStatus   @default(PENDING)
+  sentAt          DateTime?
+  failureReason   String?
+  createdAt       DateTime         @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@map("notifications")
+}
+
+/// Append-only record of important actions. Never updated or deleted by the application.
+model AuditLog {
+  id         String       @id @default(uuid())
+  actorId    String?
+  clinicId   String?
+  action     String
+  entityType String
+  entityId   String?
+  outcome    AuditOutcome @default(SUCCESS)
+  details    Json?
+  ipAddress  String?
+  createdAt  DateTime     @default(now())
+
+  actor  User?   @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  clinic Clinic? @relation(fields: [clinicId], references: [id], onDelete: SetNull)
+
+  @@index([actorId])
+  @@index([clinicId, createdAt])
+  @@index([entityType, entityId])
+  @@map("audit_logs")
+}
