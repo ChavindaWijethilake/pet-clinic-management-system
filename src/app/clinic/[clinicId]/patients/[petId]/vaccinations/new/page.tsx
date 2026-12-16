@@ -17,8 +17,8 @@ export default async function NewVaccinationPage({ params }: PageProps<"/clinic/
 
   return (
     <>
-      <PageHeader title={`Record vaccination: ${pet.name}`} description="The owner will be reminded before the next due date." />
-      <Card className="max-w-3xl">
+      <PageHeader eyebrow="Patient record" title={`Record vaccination: ${pet.name}`} description="The owner will be reminded before the next due date." />
+      <Card className="max-w-3xl p-6">
         <VaccinationForm clinicId={clinicId} petId={petId} />
       </Card>
     </>

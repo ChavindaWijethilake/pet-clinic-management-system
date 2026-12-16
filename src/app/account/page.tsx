@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getMyProfile } from "@/server/auth";
-import { ButtonLink, Card, CardTitle, PageHeader } from "@/components/ui";
+import { ArrowLeft, KeyRound, UserRound } from "lucide-react";
+import { ButtonLink, Card, CardHeader, PageHeader } from "@/components/ui";
 import { Logo } from "@/components/public-header";
 import { label } from "@/lib/format";
 import { PasswordForm, ProfileForm } from "./forms";
@@ -14,17 +15,18 @@ export default async function AccountPage() {
       <div className="mb-6 flex items-center justify-between">
         <Logo />
         <ButtonLink href="/dashboard" variant="outline">
+          <ArrowLeft aria-hidden="true" />
           Back to dashboard
         </ButtonLink>
       </div>
-      <PageHeader title="Your account" description={label(profile.role)} />
+      <PageHeader eyebrow={label(profile.role)} title="Your account" description="Your name, contact number and password." />
       <div className="grid gap-6 md:grid-cols-2">
         <Card>
-          <CardTitle>Profile</CardTitle>
+          <CardHeader title="Profile" icon={UserRound} />
           <ProfileForm name={profile.name} email={profile.email} phoneNumber={profile.phoneNumber} />
         </Card>
         <Card>
-          <CardTitle>Password</CardTitle>
+          <CardHeader title="Password" icon={KeyRound} />
           <PasswordForm />
         </Card>
       </div>

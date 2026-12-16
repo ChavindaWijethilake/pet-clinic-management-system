@@ -16,6 +16,7 @@ export default async function ClinicMapPage() {
   return (
     <>
       <PageHeader
+        eyebrow="Find clinics"
         title="Clinic map"
         description="Find participating clinics and the shortest road distance route from your location."
       />

@@ -1,4 +1,5 @@
-import { Badge, EmptyState, Table, Td, Th } from "@/components/ui";
+import { ScrollText } from "lucide-react";
+import { EmptyState, StatusBadge, Table, Td, Th } from "@/components/ui";
 import { formatDateTime } from "@/lib/format";
 
 interface AuditRow {
@@ -14,12 +15,10 @@ interface AuditRow {
   clinic: { name: string } | null;
 }
 
-const OUTCOME_TONE = { SUCCESS: "success", DENIED: "danger", FAILED: "warning" } as const;
-
 export function AuditTable({ rows, showClinic = false }: { rows: AuditRow[]; showClinic?: boolean }) {
-  if (rows.length === 0) return <EmptyState title="No activity recorded yet" />;
+  if (rows.length === 0) return <EmptyState icon={ScrollText} title="No activity recorded yet" />;
   return (
-    <Table>
+    <Table caption="Audit log entries, newest first">
       <thead>
         <tr>
           <Th>When</Th>
@@ -39,7 +38,7 @@ export function AuditTable({ rows, showClinic = false }: { rows: AuditRow[]; sho
               {r.actor && <span className="block text-xs text-muted">{r.actor.email}</span>}
             </Td>
             <Td>
-              <code className="text-xs">{r.action}</code>
+              <code className="rounded bg-subtle px-1.5 py-0.5 font-mono text-xs text-ink">{r.action}</code>
               {r.details != null && (
                 <span className="block max-w-xs truncate text-xs text-muted">{JSON.stringify(r.details)}</span>
               )}
@@ -50,7 +49,7 @@ export function AuditTable({ rows, showClinic = false }: { rows: AuditRow[]; sho
             </Td>
             {showClinic && <Td>{r.clinic?.name ?? "—"}</Td>}
             <Td>
-              <Badge tone={OUTCOME_TONE[r.outcome]}>{r.outcome.toLowerCase()}</Badge>
+              <StatusBadge status={r.outcome} />
             </Td>
           </tr>
         ))}

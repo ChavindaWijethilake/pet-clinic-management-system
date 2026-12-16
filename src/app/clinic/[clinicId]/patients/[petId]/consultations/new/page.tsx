@@ -30,10 +30,11 @@ export default async function NewConsultationPage({
   return (
     <>
       <PageHeader
+        eyebrow="Patient record"
         title={existing ? `Edit consultation: ${pet.name}` : `New consultation: ${pet.name}`}
         description={`Owner: ${pet.owner.name}`}
       />
-      <Card className="max-w-3xl">
+      <Card className="max-w-3xl p-6">
         <ConsultationForm
           clinicId={clinicId}
           petId={petId}

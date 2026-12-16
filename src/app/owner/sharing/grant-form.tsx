@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { grantConsentAction } from "./actions";
-import { Field, Input, Select } from "@/components/ui";
+import { Alert, Field, Input, Select } from "@/components/ui";
 import { FormMessage, SubmitButton, errorProps } from "@/components/form-bits";
 import { initialActionState } from "@/lib/action-state";
 
@@ -57,10 +57,10 @@ export function GrantConsentForm({
           <Input id="expiresOn" name="expiresOn" type="date" min={minExpiry} defaultValue={state.values?.expiresOn} {...errorProps(state, "expiresOn")} />
         </Field>
       </div>
-      <p className="text-sm text-muted">
-        Veterinarians at this clinic will be able to read records written by other clinics. Every view is logged, and
-        you can withdraw sharing at any time.
-      </p>
+      <Alert>
+        Veterinarians at the clinic you choose will be able to read the selected records written by other clinics.
+        Every view is logged, and you can withdraw sharing at any time.
+      </Alert>
       <SubmitButton pendingText="Saving…">Share records</SubmitButton>
     </form>
   );

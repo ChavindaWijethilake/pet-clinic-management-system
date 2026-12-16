@@ -67,7 +67,8 @@ export function SlotPicker({
 
       <fieldset>
         <legend className="mb-2 block text-sm font-medium text-ink">
-          Time <span className="text-danger">*</span>
+          Time <span className="text-danger-ink" aria-hidden="true">*</span>
+          <span className="sr-only"> (required)</span>
         </legend>
         <input type="hidden" name="startsAt" value={chosen} />
         {!clinicId ? (
@@ -77,18 +78,18 @@ export function SlotPicker({
             Loading available times…
           </p>
         ) : current?.failed ? (
-          <p className="text-sm text-danger">Available times could not be loaded. Please try again.</p>
+          <p className="text-sm font-medium text-danger-ink" role="alert">Available times could not be loaded. Please try again.</p>
         ) : !current?.slots || current.slots.length === 0 ? (
           <p className="text-sm text-muted">No free times on this day. The clinic may be closed or fully booked.</p>
         ) : (
-          <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+          <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-6">
             {current.slots.map((s) => (
               <label
                 key={s.startsAt}
-                className={`cursor-pointer rounded-lg border px-2 py-2 text-center text-sm ${
+                className={`flex h-10 cursor-pointer items-center justify-center rounded-lg border text-sm font-medium tabular-nums has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand-600 ${
                   chosen === s.startsAt
                     ? "border-brand-600 bg-brand-600 text-white"
-                    : "border-line bg-white text-ink hover:border-brand-200"
+                    : "border-line-strong/50 bg-surface text-ink hover:border-brand-600 hover:bg-brand-50"
                 }`}
               >
                 <input
@@ -104,7 +105,7 @@ export function SlotPicker({
             ))}
           </div>
         )}
-        {error && <p className="mt-1 text-xs text-danger">{error}</p>}
+        {error && <p className="mt-1 text-xs font-medium text-danger-ink">{error}</p>}
       </fieldset>
     </div>
   );

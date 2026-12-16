@@ -25,4 +25,24 @@ Severity follows `# TESTING AND ACCEPTANCE CRITERIA.txt`: Critical, High, Medium
 | ISSUE-11 | Documentation | Low | Spec conflicts resolved by default during the build: vaccination by "authorised staff" vs vets only (vets only used); seed data has a "Pending" consent although consent is owner-initiated; no staff in seed for CLINIC-003 but APPT-005 exists | Confirm via OD-07 |
 | ISSUE-12 | Documentation | Low | Proposal typos to avoid copying: "Anima Clinic", "Jone-Diette", supervisor surname "Ekenayake" vs "Ekanayake", a garbled sentence in the abstract | Student confirms correct spellings |
 | ISSUE-13 | Environment | Low | Local development database is the server bundled with Prisma 7, which holds one database only; integration tests use a separate schema (`pc_test`) | Document in the report's implementation chapter; acceptable |
-| ISSUE-14 | Tooling | Low | Vitest prints a warning about the config file's module format (cosmetic; tests unaffected) | Optional tidy-up |
+| ISSUE-14 | Tooling | Low | Vitest prints a warning about the config file's module format (cosmetic; tests unaffected) | Optional tidy-up (same as AUD-13) |
+
+## Codebase audit findings (16 Dec 2026)
+
+Details, evidence and suggested fixes: `CODEBASE_REVIEW.md` and `SECURITY_REVIEW.md`.
+
+| ID | Severity | Summary | Status |
+|---|---|---|---|
+| AUD-01 | High | README setup order makes `npm install` fail on a fresh clone (`prisma.config.ts` needs `DATABASE_URL`) | Open (reproduced) |
+| AUD-02 | High | Integration test files crash instead of skipping when no test database is configured | Open (reproduced) |
+| AUD-03 | Medium | Two pure functions live in database modules, so a unit test file needs a database | Open (reproduced) |
+| AUD-04 | Medium | No password reset flow | Open |
+| AUD-05 | Medium | One appointment per clinic per time slot, regardless of number of vets | Open (decision needed) |
+| AUD-06 | Medium | Audit log IP taken from a client-controllable header | Open |
+| AUD-07 | Low | Clinic-pet link ignores vaccinations; patient list and access rule differ | Open |
+| AUD-08 | Low | Duplicate active consents possible under simultaneous requests | Open |
+| AUD-09 | Low | Reminder marked sent before the notification is stored | Open |
+| AUD-10 | Low | Clinic not notified when the owner cancels or reschedules | Open |
+| AUD-11 | Low | Staff-typed cancellation reason is emailed to the owner | Open |
+| AUD-12 | Low | No Node.js `engines` field | Open |
+| AUD-13 | Low | Vitest config module-format warning | Open |

@@ -14,8 +14,8 @@ export default async function EditPetPage({ params }: PageProps<"/owner/pets/[pe
 
   return (
     <>
-      <PageHeader title={`Edit ${pet.name}`} />
-      <Card className="max-w-3xl">
+      <PageHeader eyebrow="My pets" title={`Edit ${pet.name}`} />
+      <Card className="max-w-3xl p-6">
         <PetForm
           petId={pet.id}
           defaults={{

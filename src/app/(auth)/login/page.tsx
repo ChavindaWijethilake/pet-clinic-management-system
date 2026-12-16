@@ -12,7 +12,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
 
   return (
     <>
-      <h1 className="mb-1 text-xl font-semibold text-ink">Log in</h1>
+      <h1 className="mb-1 font-display text-2xl font-semibold tracking-tight text-ink">Log in</h1>
       <p className="mb-6 text-sm text-muted">Pet owners and clinic staff sign in here.</p>
       <LoginForm
         next={typeof next === "string" ? next : undefined}

@@ -41,13 +41,13 @@ export function AssistantChat() {
 
   return (
     <div className="space-y-4">
-      <div className="min-h-64 space-y-3 rounded-xl border border-line bg-white p-4" aria-live="polite">
+      <div className="min-h-64 space-y-3 rounded-xl border border-line bg-surface p-4" aria-live="polite">
         {messages.length === 0 && (
           <div className="space-y-2 text-sm text-muted">
             <p>Ask a general pet-care question. For example:</p>
             <div className="flex flex-wrap gap-2">
               {SUGGESTIONS.map((s) => (
-                <button key={s} type="button" onClick={() => send(s)} className="rounded-full border border-line px-3 py-1 hover:bg-canvas">
+                <button key={s} type="button" onClick={() => send(s)} className="min-h-8 rounded-full border border-line-strong/50 px-3 py-1 text-ink hover:bg-subtle">
                   {s}
                 </button>
               ))}
@@ -58,15 +58,19 @@ export function AssistantChat() {
           <div key={i} className={m.role === "user" ? "flex justify-end" : "flex justify-start"}>
             <div
               className={`max-w-[85%] whitespace-pre-wrap rounded-2xl px-4 py-2 text-sm ${
-                m.role === "user" ? "bg-brand-600 text-white" : "bg-canvas text-ink"
+                m.role === "user" ? "bg-brand-600 text-white" : "border border-line bg-subtle text-ink"
               }`}
             >
-              {m.role === "assistant" && <p className="mb-1 text-xs font-medium text-muted">AI-generated</p>}
+              {m.role === "user" ? <p className="sr-only">You asked:</p> : <p className="mb-1 text-xs font-semibold text-muted">AI-generated answer</p>}
               {m.content}
             </div>
           </div>
         ))}
-        {pending && <p className="text-sm text-muted">Thinking…</p>}
+        {pending && (
+          <p className="text-sm text-muted" role="status">
+            Writing an answer…
+          </p>
+        )}
       </div>
 
       {error && <Alert tone="danger">{error}</Alert>}

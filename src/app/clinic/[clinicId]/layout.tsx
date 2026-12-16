@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { ArrowLeftRight, Building2, CalendarDays, LayoutDashboard, ScrollText, Stethoscope, Users } from "lucide-react";
 import { AppShell, type NavItem } from "@/components/app-shell";
 import { getActor } from "@/server/auth";
 import { getClinicForStaff } from "@/server/dal/clinics";
@@ -16,21 +17,21 @@ export default async function ClinicLayout({ children, params }: LayoutProps<"/c
 
   const base = `/clinic/${clinicId}`;
   const nav: NavItem[] = [
-    { href: base, label: "Dashboard", exact: true },
-    { href: `${base}/appointments`, label: "Appointments" },
+    { href: base, label: "Today", exact: true, icon: <LayoutDashboard /> },
+    { href: `${base}/appointments`, label: "Appointments", icon: <CalendarDays /> },
   ];
-  if (roles.includes("VET")) nav.push({ href: `${base}/patients`, label: "Patients and records" });
+  if (roles.includes("VET")) nav.push({ href: `${base}/patients`, label: "Patients and records", icon: <Stethoscope /> });
   if (roles.includes("CLINIC_ADMIN")) {
     nav.push(
-      { href: `${base}/profile`, label: "Clinic profile" },
-      { href: `${base}/staff`, label: "Staff" },
-      { href: `${base}/audit`, label: "Activity log" },
+      { href: `${base}/profile`, label: "Clinic profile", icon: <Building2 /> },
+      { href: `${base}/staff`, label: "Staff", icon: <Users /> },
+      { href: `${base}/audit`, label: "Activity log", icon: <ScrollText /> },
     );
   }
-  if (actor.memberships.length > 1) nav.push({ href: "/clinic", label: "Switch clinic", exact: true });
+  if (actor.memberships.length > 1) nav.push({ href: "/clinic", label: "Switch clinic", exact: true, icon: <ArrowLeftRight /> });
 
   return (
-    <AppShell nav={nav} user={actor.user} context={`${clinic.name} · ${roles.map(label).join(", ")}`}>
+    <AppShell nav={nav} user={actor.user} context={clinic.name} contextDetail={roles.map(label).join(", ")}>
       {children}
     </AppShell>
   );

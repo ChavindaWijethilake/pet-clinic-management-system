@@ -3,8 +3,10 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getActor } from "@/server/auth";
 import { listUsers, setUserStatus } from "@/server/dal/admin";
-import { Badge, Button, Input, PageHeader, Select, Table, Td, Th } from "@/components/ui";
-import { STATUS_TONE, formatDate, label } from "@/lib/format";
+import { Search } from "lucide-react";
+import { Button, EmptyState, Input, PageHeader, Select, StatusBadge, Table, Td, Th } from "@/components/ui";
+import { ConfirmButton } from "@/components/confirm-button";
+import { formatDate, label } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Users" };
 
@@ -33,7 +35,10 @@ export default async function AdminUsersPage({ searchParams }: PageProps<"/admin
         <label htmlFor="q" className="sr-only">
           Search
         </label>
-        <Input id="q" name="q" defaultValue={q} placeholder="Name or email" className="max-w-xs" />
+        <div className="relative w-full max-w-xs">
+          <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" />
+          <Input id="q" name="q" defaultValue={q} placeholder="Name or email" className="pl-9" />
+        </div>
         <label htmlFor="role" className="sr-only">
           Role
         </label>
@@ -49,7 +54,10 @@ export default async function AdminUsersPage({ searchParams }: PageProps<"/admin
           Filter
         </Button>
       </form>
-      <Table>
+      {users.length === 0 ? (
+        <EmptyState icon={Search} title="No users match this search" />
+      ) : (
+      <Table caption="User accounts">
         <thead>
           <tr>
             <Th>Name</Th>
@@ -73,19 +81,32 @@ export default async function AdminUsersPage({ searchParams }: PageProps<"/admin
               </Td>
               <Td>{formatDate(u.createdAt)}</Td>
               <Td>
-                <Badge tone={STATUS_TONE[u.accountStatus]}>{label(u.accountStatus)}</Badge>
+                <StatusBadge status={u.accountStatus} />
               </Td>
               <Td>
                 {u.id !== actor.userId && (
                   <form action={setStatusAction}>
                     <input type="hidden" name="userId" value={u.id} />
                     {u.accountStatus === "ACTIVE" ? (
-                      <Button type="submit" name="accountStatus" value="SUSPENDED" variant="ghost" className="text-xs">
-                        Suspend
-                      </Button>
+                      <ConfirmButton
+                        size="sm"
+                        variant="ghost"
+                        name="accountStatus"
+                        value="SUSPENDED"
+                        label={
+                          <>
+                            Suspend<span className="sr-only"> {u.name}</span>
+                          </>
+                        }
+                        title={`Suspend ${u.name}'s account?`}
+                        description="They will be signed out and cannot log in until the account is reactivated. Their data is kept."
+                        confirmLabel="Suspend account"
+                        cancelLabel="Keep active"
+                        pendingText="Suspending…"
+                      />
                     ) : (
-                      <Button type="submit" name="accountStatus" value="ACTIVE" variant="outline" className="text-xs">
-                        Reactivate
+                      <Button type="submit" name="accountStatus" value="ACTIVE" variant="outline" size="sm">
+                        Reactivate<span className="sr-only"> {u.name}</span>
                       </Button>
                     )}
                   </form>
@@ -95,6 +116,7 @@ export default async function AdminUsersPage({ searchParams }: PageProps<"/admin
           ))}
         </tbody>
       </Table>
+      )}
     </>
   );
 }

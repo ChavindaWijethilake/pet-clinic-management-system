@@ -80,8 +80,12 @@ test("SEC-08 HTML typed into a pet's name is shown as text, never run", async ({
   await expect(page.getByRole("heading", { name: payload })).toBeVisible();
   expect(dialogShown).toBe(false);
   // Archive the test pet so it does not clutter the demo account.
-  const archive = page.getByRole("button", { name: /Archive/ });
-  if (await archive.count()) await archive.first().click();
+  // Archiving asks for confirmation in a dialog first.
+  const archive = page.getByRole("button", { name: "Archive this pet" });
+  if (await archive.count()) {
+    await archive.click();
+    await page.getByRole("dialog").getByRole("button", { name: "Archive", exact: true }).click();
+  }
 });
 
 test("TC-07 after logging out, protected pages are no longer available", async ({ page }) => {

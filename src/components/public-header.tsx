@@ -1,6 +1,8 @@
 import Link from "next/link";
+import { LayoutDashboard, LogIn, Map, Search, UserPlus } from "lucide-react";
 import { ButtonLink } from "@/components/ui";
 import { HeaderShell } from "@/components/header-shell";
+import { MobileNav } from "@/components/mobile-nav";
 
 /** A map pin holding a paw: clinics you can find, for the pets you bring. */
 export function LogoMark({ className = "h-8 w-8" }: { className?: string }) {
@@ -19,11 +21,15 @@ export function LogoMark({ className = "h-8 w-8" }: { className?: string }) {
   );
 }
 
-export function Logo() {
+/** The product name with its mark. `compact` hides the words on very small screens. */
+export function Logo({ compact = false }: { compact?: boolean }) {
   return (
-    <Link href="/" className="flex items-center gap-2.5 font-display text-lg font-semibold tracking-tight text-brand-800">
+    <Link
+      href="/"
+      className="flex shrink-0 items-center gap-2.5 font-display text-lg font-semibold tracking-tight text-brand-800"
+    >
       <LogoMark />
-      <span>Pet Clinic</span>
+      <span className={compact ? "sr-only sm:not-sr-only" : undefined}>Pet Clinic</span>
     </Link>
   );
 }
@@ -31,16 +37,19 @@ export function Logo() {
 const navLink =
   "relative rounded-lg px-3 py-2 text-ink after:absolute after:inset-x-3 after:bottom-1 after:h-0.5 after:origin-left after:scale-x-0 after:rounded-full after:bg-brand-600 after:transition-transform after:duration-200 hover:after:scale-x-100";
 
+const drawerLink = "flex h-10 items-center gap-3 rounded-lg px-3 text-sm text-ink hover:bg-subtle [&_svg]:size-4 [&_svg]:text-muted";
+
 export function PublicHeader({ signedIn = false }: { signedIn?: boolean }) {
   return (
     <HeaderShell>
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
         <Logo />
-        <nav aria-label="Main" className="flex items-center gap-1 text-sm">
+        {/* Full navigation from 640 px */}
+        <nav aria-label="Main" className="hidden items-center gap-1 text-sm sm:flex">
           <Link href="/clinics" className={navLink}>
             Find clinics
           </Link>
-          <Link href="/clinics/map" className={`${navLink} hidden sm:block`}>
+          <Link href="/clinics/map" className={navLink}>
             Clinic map
           </Link>
           {signedIn ? (
@@ -54,6 +63,50 @@ export function PublicHeader({ signedIn = false }: { signedIn?: boolean }) {
             </>
           )}
         </nav>
+        {/* Phones: the same links in a drawer, so nothing is hidden */}
+        <div className="sm:hidden">
+          <MobileNav>
+            <nav aria-label="Main">
+              <ul className="space-y-0.5">
+                <li>
+                  <Link href="/clinics" className={drawerLink}>
+                    <Search aria-hidden="true" />
+                    Find clinics
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/clinics/map" className={drawerLink}>
+                    <Map aria-hidden="true" />
+                    Clinic map
+                  </Link>
+                </li>
+                {signedIn ? (
+                  <li>
+                    <Link href="/dashboard" className={drawerLink}>
+                      <LayoutDashboard aria-hidden="true" />
+                      Dashboard
+                    </Link>
+                  </li>
+                ) : (
+                  <>
+                    <li>
+                      <Link href="/login" className={drawerLink}>
+                        <LogIn aria-hidden="true" />
+                        Log in
+                      </Link>
+                    </li>
+                    <li>
+                      <Link href="/register" className={drawerLink}>
+                        <UserPlus aria-hidden="true" />
+                        Register
+                      </Link>
+                    </li>
+                  </>
+                )}
+              </ul>
+            </nav>
+          </MobileNav>
+        </div>
       </div>
     </HeaderShell>
   );
@@ -61,7 +114,7 @@ export function PublicHeader({ signedIn = false }: { signedIn?: boolean }) {
 
 export function PublicFooter() {
   return (
-    <footer className="mt-auto border-t border-line bg-white">
+    <footer className="app-chrome mt-auto border-t border-line bg-surface">
       <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-8 text-sm text-muted sm:flex-row sm:items-start sm:justify-between">
         <div className="flex items-center gap-2.5">
           <LogoMark className="h-6 w-6" />

@@ -15,7 +15,7 @@ export function HeaderShell({ children }: { children: ReactNode }) {
 
   return (
     <header
-      className={`sticky top-0 z-[1100] border-b bg-white/85 backdrop-blur-md transition-shadow duration-300 ${
+      className={`sticky top-0 z-[1100] border-b bg-surface/90 backdrop-blur-md transition-shadow duration-300 ${
         scrolled ? "border-line shadow-[0_6px_20px_-12px_rgba(14,67,64,0.35)]" : "border-transparent"
       }`}
     >

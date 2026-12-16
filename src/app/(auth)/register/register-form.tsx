@@ -60,8 +60,8 @@ export function RegisterForm() {
         />
       </Field>
 
-      <label className="flex items-center gap-2 text-sm text-muted">
-        <input type="checkbox" checked={showPassword} onChange={(e) => setShowPassword(e.target.checked)} />
+      <label className="flex min-h-8 items-center gap-2 text-sm text-muted">
+        <input type="checkbox" className="size-4 accent-brand-600" checked={showPassword} onChange={(e) => setShowPassword(e.target.checked)} />
         Show passwords
       </label>
 

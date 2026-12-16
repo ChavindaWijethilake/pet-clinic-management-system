@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getDogRegistrationData, listMyPets } from "@/server/dal/pets";
-import { Alert, Badge, Card, CardTitle, EmptyState, PageHeader } from "@/components/ui";
+import { CircleAlert, CircleCheck, CircleDashed, Dog } from "lucide-react";
+import { Alert, Badge, ButtonLink, Card, CardTitle, EmptyState, PageHeader } from "@/components/ui";
 import { buildDogChecklist, checklistProgress } from "@/lib/dog-registration";
 import { PrintButton } from "./print-button";
 
@@ -43,7 +44,8 @@ export default async function DogRegistrationPage({ searchParams }: PageProps<"/
         <EmptyState
           title="No dogs on your account"
           description="Add your dog's profile to prepare its information."
-          action={<Link href="/owner/pets/new" className="text-brand-700 hover:underline">Add a pet</Link>}
+          icon={Dog}
+          action={<ButtonLink href="/owner/pets/new" size="sm">Add a pet</ButtonLink>}
         />
       ) : (
         <>
@@ -53,7 +55,8 @@ export default async function DogRegistrationPage({ searchParams }: PageProps<"/
                 <Link
                   key={d.id}
                   href={`/owner/dog-registration?pet=${d.id}`}
-                  className={`rounded-full px-3 py-1 text-sm ${d.id === dogId ? "bg-brand-600 text-white" : "border border-line bg-white"}`}
+                  aria-current={d.id === dogId ? "page" : undefined}
+                  className={`inline-flex h-9 items-center rounded-full px-4 text-sm font-medium ${d.id === dogId ? "bg-brand-600 text-white" : "border border-line-strong/50 bg-surface text-ink hover:bg-subtle"}`}
                 >
                   {d.name}
                 </Link>
@@ -65,7 +68,7 @@ export default async function DogRegistrationPage({ searchParams }: PageProps<"/
             <Card>
               <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                 <CardTitle className="mb-0">{dog.name}</CardTitle>
-                <Badge tone={progress.ready ? "success" : "warning"}>
+                <Badge tone={progress.ready ? "success" : "warning"} icon={progress.ready ? CircleCheck : CircleDashed}>
                   {progress.ready ? "Information ready" : `${progress.complete} of ${progress.total} complete`}
                 </Badge>
               </div>
@@ -77,7 +80,10 @@ export default async function DogRegistrationPage({ searchParams }: PageProps<"/
                       {i.value ?? "Not provided"}
                       {i.help && i.status !== "COMPLETE" && <span className="block text-xs text-muted print:hidden">{i.help}</span>}
                     </span>
-                    <Badge tone={i.status === "COMPLETE" ? "success" : i.status === "ATTENTION" ? "danger" : "warning"}>
+                    <Badge
+                      tone={i.status === "COMPLETE" ? "success" : i.status === "ATTENTION" ? "danger" : "warning"}
+                      icon={i.status === "COMPLETE" ? CircleCheck : i.status === "ATTENTION" ? CircleAlert : CircleDashed}
+                    >
                       {i.status === "COMPLETE" ? "Complete" : i.status === "ATTENTION" ? "Needs attention" : "Missing"}
                     </Badge>
                   </li>
