@@ -1,0 +1,16 @@
+# Changelog
+
+Changes per commit on the repository, newest first.
+
+## Unreleased (branch `docs/project-records`)
+
+- docs: add `project-records/` documentation system and the preserved KU interim report template.
+
+## `main`
+
+| Date | Commit | Type | Summary |
+|---|---|---|---|
+| 2026-12-16 | `ba8ad5f` | fix | Only report inactive accounts after the password is verified; login, consultation-edit and dog-registration tests |
+| 2026-12-16 | `8390ff5` | test | Integration and security tests mapped to the acceptance criteria; `AGENTS.md` removed from version control |
+| 2026-12-16 | `5c81fef` | feat | Initial Pet Clinic Management System (first full build) |
+| (GitHub) | `de9d0cb` | — | Initial commit created on GitHub (README and `.gitignore` template) |
