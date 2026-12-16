@@ -36,6 +36,18 @@ export const auth = betterAuth({
   advanced: {
     database: { generateId: false }, // ids come from the database defaults (UUID)
   },
+  databaseHooks: {
+    session: {
+      create: {
+        // Suspended or deactivated accounts never get a session, however sign-in is attempted.
+        // This runs only after the password has been verified.
+        before: async (session) => {
+          const user = await prisma.user.findUnique({ where: { id: session.userId }, select: { accountStatus: true } });
+          if (user?.accountStatus !== "ACTIVE") return false;
+        },
+      },
+    },
+  },
   rateLimit: {
     enabled: true,
     window: 60,

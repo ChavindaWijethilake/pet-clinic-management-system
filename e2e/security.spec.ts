@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { CLINIC, PET, logIn, logOut } from "./helpers";
+import { CLINIC, PET, logIn, logOut, seedId } from "./helpers";
 
 test.describe.configure({ mode: "serial" });
 test.setTimeout(150_000); // allows for one wait on the sign-in rate limit
@@ -105,4 +105,16 @@ test("SEC-03 / SEC-04 staff cannot reach another clinic's patients or write clin
   const read = await page.goto(`/clinic/${CLINIC.kandy}/patients/${PET.max}`);
   expect(read?.status()).toBe(404);
   await logOut(page);
+});
+
+test("TC-70 / TC-73 dog-registration help shows the dog's details and says it is a preparation aid only", async ({ page }) => {
+  await logIn(page, "owner1@example.com");
+  await page.goto(`/owner/dog-registration?pet=${PET.max}`);
+  await expect(page.getByRole("heading", { name: "Dog registration preparation" })).toBeVisible();
+  await expect(page.getByText("This is a preparation aid only")).toBeVisible();
+  await expect(page.getByText("Labrador Retriever")).toBeVisible();
+  await expect(page.getByText("DEMO-000000001")).toBeVisible();
+  // Another owner's dog is not shown, even with its id in the URL.
+  await page.goto(`/owner/dog-registration?pet=${seedId(3, 4)}`);
+  await expect(page.getByText("German Shepherd")).toHaveCount(0);
 });

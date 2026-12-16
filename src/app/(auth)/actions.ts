@@ -48,25 +48,26 @@ export async function loginAction(_prev: ActionState, formData: FormData): Promi
     return { errors: fieldErrors(parsed.error), values: { email: values.email } };
   }
   const { email, password } = parsed.data;
-
-  // Deactivated or suspended accounts cannot sign in.
   const existing = await findAccountStatusByEmail(email);
-  if (existing && existing.accountStatus !== "ACTIVE") {
-    await audit({
-      actorId: existing.id,
-      action: "AUTH_LOGIN_FAILED",
-      entityType: "User",
-      entityId: existing.id,
-      outcome: "DENIED",
-      details: { reason: "inactive" },
-    });
-    return { message: "This account is not active. Please contact the platform administrator.", values: { email } };
-  }
 
   try {
     const result = await auth.api.signInEmail({ body: { email, password }, headers: await headers() });
     await audit({ actorId: result.user.id, action: "AUTH_LOGIN", entityType: "User", entityId: result.user.id });
   } catch (error) {
+    // The session hook in auth.ts refuses inactive accounts, and it only runs after the
+    // password has been checked. So this message never reveals an account to someone
+    // who does not know its password.
+    if (error instanceof APIError && error.body?.code === "FAILED_TO_CREATE_SESSION" && existing?.accountStatus !== "ACTIVE") {
+      await audit({
+        actorId: existing?.id ?? null,
+        action: "AUTH_LOGIN_FAILED",
+        entityType: "User",
+        entityId: existing?.id ?? null,
+        outcome: "DENIED",
+        details: { reason: "inactive" },
+      });
+      return { message: "This account is not active. Please contact the platform administrator.", values: { email } };
+    }
     if (error instanceof APIError) {
       await audit({
         actorId: existing?.id ?? null,
