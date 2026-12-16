@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { FilePlus2, Share2, Syringe } from "lucide-react";
 import { getVetPetHealth } from "@/server/dal/health-records";
-import { Alert, ButtonLink, Card, PageHeader } from "@/components/ui";
+import { Alert, ButtonLink, Card, DetailList } from "@/components/ui";
 import { HealthHistory } from "@/components/health-history";
-import { ageFrom, label } from "@/lib/format";
+import { PetIdentity } from "@/components/pet-identity";
 import { AiSummaryPanel } from "./ai-summary-panel";
 
 export const metadata: Metadata = { title: "Health record" };
@@ -13,39 +14,61 @@ export default async function VetPetRecordPage({ params }: PageProps<"/clinic/[c
   const record = await getVetPetHealth(clinicId, petId);
   if (!record) notFound();
   const { pet, visibility } = record;
+  const base = `/clinic/${clinicId}/patients/${pet.id}`;
 
   return (
     <>
-      <PageHeader
-        title={pet.name}
-        description={`${label(pet.species)}${pet.breed ? ` · ${pet.breed}` : ""} · ${label(pet.sex)} · ${ageFrom(pet.dateOfBirth)}`}
+      <PetIdentity
+        pet={pet}
+        eyebrow="Patient record"
         actions={
           <>
-            <ButtonLink href={`/clinic/${clinicId}/patients/${pet.id}/consultations/new`}>Add consultation</ButtonLink>
-            <ButtonLink href={`/clinic/${clinicId}/patients/${pet.id}/vaccinations/new`} variant="outline">
+            <ButtonLink href={`${base}/consultations/new`}>
+              <FilePlus2 aria-hidden="true" />
+              Add consultation
+            </ButtonLink>
+            <ButtonLink href={`${base}/vaccinations/new`} variant="outline">
+              <Syringe aria-hidden="true" />
               Record vaccination
             </ButtonLink>
           </>
         }
       />
 
-      <div className="mb-6 space-y-3">
+      {/* The essentials in one place, before any history */}
+      <Card className="mb-6">
+        <DetailList
+          columns={4}
+          items={[
+            { label: "Owner", value: pet.owner.name },
+            {
+              label: "Owner phone",
+              value: pet.owner.phoneNumber ? (
+                <a href={`tel:${pet.owner.phoneNumber}`} className="text-brand-700 hover:underline">
+                  {pet.owner.phoneNumber}
+                </a>
+              ) : null,
+            },
+            { label: "Weight (from profile)", value: pet.weightKg ? `${pet.weightKg} kg` : null },
+            { label: "Microchip", value: pet.microchipNumber },
+            { label: "Colour / markings", value: pet.colour },
+          ]}
+        />
+      </Card>
+
+      <div className="mb-6">
         {visibility.otherClinics === "NONE" ? (
           <Alert>Showing records from this clinic only. The owner has not shared records from other clinics.</Alert>
         ) : (
           <Alert tone="warning">
-            The owner has shared {visibility.otherClinics === "FULL" ? "the full health history" : "vaccination records"} from
-            other clinics. Records marked &ldquo;Shared record&rdquo; were written elsewhere. Viewing is logged.
+            <span className="inline-flex items-center gap-1.5 font-semibold">
+              <Share2 aria-hidden="true" className="size-3.5" />
+              Shared by the owner:
+            </span>{" "}
+            {visibility.otherClinics === "FULL" ? "the full health history" : "vaccination records"} from other clinics.
+            Records marked &ldquo;Shared record&rdquo; were written elsewhere. Viewing is logged.
           </Alert>
         )}
-        <Card>
-          <dl className="grid gap-3 text-sm sm:grid-cols-4">
-            <Item label="Owner" value={pet.owner.name} />
-            <Item label="Owner phone" value={pet.owner.phoneNumber} />
-            <Item label="Weight" value={pet.weightKg ? `${pet.weightKg} kg` : null} />
-            <Item label="Microchip" value={pet.microchipNumber} />
-          </dl>
-        </Card>
       </div>
 
       <AiSummaryPanel clinicId={clinicId} petId={pet.id} />
@@ -56,18 +79,9 @@ export default async function VetPetRecordPage({ params }: PageProps<"/clinic/[c
         homeClinicId={clinicId}
         editHref={(id) => {
           const c = record.consultations.find((x) => x.id === id);
-          return c && c.clinicId === clinicId ? `/clinic/${clinicId}/patients/${pet.id}/consultations/new?edit=${id}` : null;
+          return c && c.clinicId === clinicId ? `${base}/consultations/new?edit=${id}` : null;
         }}
       />
     </>
-  );
-}
-
-function Item({ label, value }: { label: string; value: string | null }) {
-  return (
-    <div>
-      <dt className="text-muted">{label}</dt>
-      <dd>{value || "—"}</dd>
-    </div>
   );
 }

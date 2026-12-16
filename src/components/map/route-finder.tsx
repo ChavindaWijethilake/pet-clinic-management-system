@@ -2,13 +2,18 @@
 
 import dynamic from "next/dynamic";
 import { useState } from "react";
+import { LocateFixed, Route } from "lucide-react";
 import { Alert, Button, Select } from "@/components/ui";
 import type { MapClinic } from "./clinic-map";
 
 // Leaflet needs the browser `window`, so the map is only rendered on the client.
 const ClinicMap = dynamic(() => import("./clinic-map"), {
   ssr: false,
-  loading: () => <div className="grid h-[480px] place-items-center rounded-xl bg-white text-sm text-muted">Loading map…</div>,
+  loading: () => (
+    <div role="status" className="grid h-[480px] place-items-center rounded-xl border border-line bg-surface text-sm text-muted">
+      Loading map…
+    </div>
+  ),
 });
 
 export function RouteFinder({ clinics, initialClinicId }: { clinics: MapClinic[]; initialClinicId?: string }) {
@@ -92,9 +97,11 @@ export function RouteFinder({ clinics, initialClinicId }: { clinics: MapClinic[]
           </Select>
         </div>
         <Button type="button" variant="outline" onClick={useMyLocation}>
+          <LocateFixed aria-hidden="true" />
           Use my location
         </Button>
         <Button type="button" onClick={findRoute} disabled={!start || !clinicId || loading}>
+          <Route aria-hidden="true" />
           {loading ? "Calculating…" : "Show shortest road route"}
         </Button>
       </div>

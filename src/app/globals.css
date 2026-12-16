@@ -1,6 +1,10 @@
 @import "tailwindcss";
 
-/* Design tokens from the UI/UX design guide */
+/*
+ * Design tokens, based on the UI/UX design guide palette.
+ * Contrast ratios are recorded in project-records/design-references/DESIGN_SYSTEM.md.
+ * Text always uses an "-ink" shade or ink/muted; the plain status colours are for fills and icons.
+ */
 @theme {
   --color-brand-50: #eef7f6;
   --color-brand-100: #d5ecea;
@@ -9,14 +13,23 @@
   --color-brand-600: #176b65; /* primary: deep teal */
   --color-brand-700: #125652;
   --color-brand-800: #0e4340;
-  --color-leaf: #7cb69a; /* secondary: soft green */
+  --color-leaf: #7cb69a; /* secondary: soft green (decorative only) */
   --color-canvas: #f7f9f8; /* page background */
+  --color-surface: #ffffff; /* panels and inputs */
+  --color-subtle: #f1f5f4; /* table headers, hover rows */
   --color-ink: #253238; /* main text */
-  --color-muted: #69777c; /* secondary text */
-  --color-line: #e2e8e6; /* borders */
+  --color-muted: #5f6e73; /* secondary text: 5.0:1 on canvas */
+  --color-line: #e2e8e6; /* dividers and panel borders */
+  --color-line-strong: #7d8e93; /* input borders: 3.4:1 on white */
   --color-success: #2e8b57;
+  --color-success-ink: #1e6b43;
+  --color-success-soft: #e8f5ee;
   --color-warning: #d99a27;
+  --color-warning-ink: #8a5300;
+  --color-warning-soft: #fdf3e1;
   --color-danger: #d9534f;
+  --color-danger-ink: #b3261e;
+  --color-danger-soft: #fcebea;
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-bricolage), var(--font-inter), ui-sans-serif, sans-serif;
@@ -35,6 +48,33 @@ body {
 :focus-visible {
   outline: 2px solid var(--color-brand-600);
   outline-offset: 2px;
+}
+
+/* Modal dialogs (confirmations and the mobile navigation drawer) */
+dialog::backdrop {
+  background: rgb(14 67 64 / 0.45);
+}
+dialog.drawer {
+  margin: 0 auto 0 0;
+  height: 100dvh;
+  max-height: none;
+}
+dialog[open].drawer {
+  animation: drawer-in 0.2s ease-out;
+}
+dialog[open].confirm {
+  animation: fade-in 0.15s ease-out;
+}
+@keyframes drawer-in {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  dialog[open].drawer, dialog[open].confirm { animation: none; }
+}
+
+@media print {
+  .app-chrome { display: none !important; }
 }
 
 /* ---------------------------------------------------------------------------

@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getClinicForAdmin } from "@/server/dal/clinics";
-import { Alert, Badge, Button, Card, CardTitle, PageHeader } from "@/components/ui";
-import { STATUS_TONE, label } from "@/lib/format";
+import { Building2, Power, Users } from "lucide-react";
+import { Alert, Button, Card, CardHeader, PageHeader, StatusBadge } from "@/components/ui";
+import { ConfirmButton } from "@/components/confirm-button";
+import { label } from "@/lib/format";
 import { EditClinicForm } from "../forms";
 import { setClinicStatusAction } from "../actions";
 
@@ -17,7 +19,12 @@ export default async function AdminClinicPage({ params, searchParams }: PageProp
 
   return (
     <>
-      <PageHeader title={clinic.name} description={`${clinic.addressLine}, ${clinic.city}`} />
+      <PageHeader
+        eyebrow="Clinics"
+        title={clinic.name}
+        description={`${clinic.addressLine}, ${clinic.city}`}
+        actions={<StatusBadge status={clinic.status} />}
+      />
       {created && (
         <div className="mb-4">
           <Alert tone="success">Clinic registered. Share the administrator&apos;s temporary password with them privately.</Alert>
@@ -25,7 +32,7 @@ export default async function AdminClinicPage({ params, searchParams }: PageProp
       )}
       <div className="grid gap-6 xl:grid-cols-3">
         <Card className="xl:col-span-2">
-          <CardTitle>Details</CardTitle>
+          <CardHeader title="Details" icon={Building2} />
           <EditClinicForm
             clinicId={clinic.id}
             defaults={{
@@ -43,9 +50,9 @@ export default async function AdminClinicPage({ params, searchParams }: PageProp
         </Card>
         <div className="space-y-6">
           <Card>
-            <CardTitle>Status</CardTitle>
+            <CardHeader title="Status" icon={Power} />
             <p className="mb-3">
-              <Badge tone={STATUS_TONE[clinic.status]}>{label(clinic.status)}</Badge>
+              <StatusBadge status={clinic.status} />
             </p>
             <p className="mb-3 text-sm text-muted">
               Suspended clinics are hidden from owners, cannot take bookings, and their staff lose access.
@@ -57,14 +64,22 @@ export default async function AdminClinicPage({ params, searchParams }: PageProp
                 </Button>
               )}
               {clinic.status !== "SUSPENDED" && (
-                <Button type="submit" name="status" value="SUSPENDED" variant="danger">
-                  Suspend
-                </Button>
+                <ConfirmButton
+                  label="Suspend"
+                  variant="danger"
+                  name="status"
+                  value="SUSPENDED"
+                  title={`Suspend ${clinic.name}?`}
+                  description="The clinic disappears from the directory, cannot take bookings, and its staff lose access until it is activated again. Its records are kept."
+                  confirmLabel="Suspend clinic"
+                  cancelLabel="Keep active"
+                  pendingText="Suspending…"
+                />
               )}
             </form>
           </Card>
           <Card>
-            <CardTitle>Staff</CardTitle>
+            <CardHeader title="Staff" icon={Users} />
             <ul className="space-y-2 text-sm">
               {clinic.staff.map((m) => (
                 <li key={m.id}>

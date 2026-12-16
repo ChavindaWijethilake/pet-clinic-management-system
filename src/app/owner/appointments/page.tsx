@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { CalendarDays, CalendarPlus, History } from "lucide-react";
 import { listMyAppointments } from "@/server/dal/appointments";
-import { Badge, ButtonLink, EmptyState, PageHeader, Table, Td, Th } from "@/components/ui";
-import { STATUS_TONE, formatDateTime, label } from "@/lib/format";
+import { ButtonLink, EmptyState, PageHeader } from "@/components/ui";
+import { AppointmentList } from "@/components/appointment-list";
 
 export const metadata: Metadata = { title: "Appointments" };
 
@@ -13,52 +13,42 @@ export default async function AppointmentsPage() {
     .filter((a) => a.startsAt >= now && (a.status === "PENDING" || a.status === "CONFIRMED"))
     .reverse();
   const past = appointments.filter((a) => !upcoming.includes(a));
+  const href = (id: string) => `/owner/appointments/${id}`;
 
   return (
     <>
       <PageHeader
         title="Appointments"
-        actions={<ButtonLink href="/owner/appointments/new">Book appointment</ButtonLink>}
+        description="Requests stay pending until the clinic confirms them."
+        actions={
+          <ButtonLink href="/owner/appointments/new">
+            <CalendarPlus aria-hidden="true" />
+            Book appointment
+          </ButtonLink>
+        }
       />
-      <h2 className="mb-3 text-lg font-semibold">Upcoming</h2>
-      {upcoming.length === 0 ? (
-        <EmptyState title="No upcoming appointments" />
-      ) : (
-        <AppointmentTable rows={upcoming} />
-      )}
-      <h2 className="mb-3 mt-8 text-lg font-semibold">Past and cancelled</h2>
-      {past.length === 0 ? <EmptyState title="No past appointments" /> : <AppointmentTable rows={past} />}
+      <section aria-labelledby="upcoming-heading">
+        <h2 id="upcoming-heading" className="mb-3 flex items-center gap-2 text-[0.9375rem] font-semibold">
+          <CalendarDays aria-hidden="true" className="size-4 text-brand-600" />
+          Upcoming
+        </h2>
+        {upcoming.length === 0 ? (
+          <EmptyState
+            icon={CalendarDays}
+            title="No upcoming appointments"
+            action={<ButtonLink href="/owner/appointments/new" size="sm">Book an appointment</ButtonLink>}
+          />
+        ) : (
+          <AppointmentList rows={upcoming} hrefFor={href} />
+        )}
+      </section>
+      <section aria-labelledby="past-heading" className="mt-8">
+        <h2 id="past-heading" className="mb-3 flex items-center gap-2 text-[0.9375rem] font-semibold">
+          <History aria-hidden="true" className="size-4 text-brand-600" />
+          Past and cancelled
+        </h2>
+        {past.length === 0 ? <EmptyState icon={History} title="No past appointments" /> : <AppointmentList rows={past} hrefFor={href} />}
+      </section>
     </>
-  );
-}
-
-function AppointmentTable({ rows }: { rows: Awaited<ReturnType<typeof listMyAppointments>> }) {
-  return (
-    <Table>
-      <thead>
-        <tr>
-          <Th>Date and time</Th>
-          <Th>Pet</Th>
-          <Th>Clinic</Th>
-          <Th>Status</Th>
-        </tr>
-      </thead>
-      <tbody className="divide-y divide-line">
-        {rows.map((a) => (
-          <tr key={a.id}>
-            <Td>
-              <Link href={`/owner/appointments/${a.id}`} className="font-medium text-brand-700 hover:underline">
-                {formatDateTime(a.startsAt)}
-              </Link>
-            </Td>
-            <Td>{a.pet.name}</Td>
-            <Td>{a.clinic.name}</Td>
-            <Td>
-              <Badge tone={STATUS_TONE[a.status]}>{label(a.status)}</Badge>
-            </Td>
-          </tr>
-        ))}
-      </tbody>
-    </Table>
   );
 }

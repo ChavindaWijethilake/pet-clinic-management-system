@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { listAllClinicsForAdmin } from "@/server/dal/clinics";
-import { Badge, ButtonLink, EmptyState, PageHeader, Table, Td, Th } from "@/components/ui";
-import { STATUS_TONE, formatDate, label } from "@/lib/format";
+import { Building2 } from "lucide-react";
+import { ButtonLink, EmptyState, PageHeader, StatusBadge, Table, Td, Th } from "@/components/ui";
+import { formatDate } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Clinics" };
 
@@ -10,11 +11,20 @@ export default async function AdminClinicsPage() {
   const clinics = await listAllClinicsForAdmin();
   return (
     <>
-      <PageHeader title="Clinics" actions={<ButtonLink href="/admin/clinics/new">Register clinic</ButtonLink>} />
+      <PageHeader
+        title="Clinics"
+        description="Participating clinics. Each clinic manages its own staff, schedule and records."
+        actions={
+          <ButtonLink href="/admin/clinics/new">
+            <Building2 aria-hidden="true" />
+            Register clinic
+          </ButtonLink>
+        }
+      />
       {clinics.length === 0 ? (
-        <EmptyState title="No clinics registered" />
+        <EmptyState icon={Building2} title="No clinics registered" />
       ) : (
-        <Table>
+        <Table caption="Registered clinics">
           <thead>
             <tr>
               <Th>Clinic</Th>
@@ -38,7 +48,7 @@ export default async function AdminClinicsPage() {
                 <Td>{c._count.appointments}</Td>
                 <Td>{formatDate(c.createdAt)}</Td>
                 <Td>
-                  <Badge tone={STATUS_TONE[c.status]}>{label(c.status)}</Badge>
+                  <StatusBadge status={c.status} />
                 </Td>
               </tr>
             ))}

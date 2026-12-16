@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { CalendarClock, History, Info } from "lucide-react";
 import { OWNER_CHANGE_CUTOFF_HOURS, getMyAppointment, ownerMayChange } from "@/server/dal/appointments";
-import { Alert, Badge, Card, CardTitle, PageHeader } from "@/components/ui";
-import { STATUS_TONE, formatDateTime, label } from "@/lib/format";
+import { Alert, Card, CardHeader, DetailList, PageHeader, StatusBadge } from "@/components/ui";
+import { StatusTimeline } from "@/components/status-timeline";
+import { formatDateTime, label } from "@/lib/format";
 import { ManageAppointment } from "./manage-forms";
 
 export const metadata: Metadata = { title: "Appointment" };
@@ -22,77 +24,77 @@ export default async function AppointmentDetailPage({
 
   return (
     <>
-      <PageHeader title={`${appt.pet.name} at ${appt.clinic.name}`} description={formatDateTime(appt.startsAt)} />
+      <PageHeader
+        eyebrow="Appointment"
+        title={`${appt.pet.name} at ${appt.clinic.name}`}
+        description={formatDateTime(appt.startsAt)}
+        actions={<StatusBadge status={appt.status} />}
+      />
       {booked && (
-        <div className="mb-4">
+        <div className="mb-6">
           <Alert tone="success">Your request has been sent. You will be notified when the clinic confirms it.</Alert>
         </div>
       )}
 
       <div className="grid gap-6 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
-          <div className="mb-4 flex items-center gap-2">
-            <Badge tone={STATUS_TONE[appt.status]}>{label(appt.status)}</Badge>
-          </div>
-          <dl className="grid gap-3 text-sm sm:grid-cols-2">
-            <div>
-              <dt className="text-muted">Pet</dt>
-              <dd>
-                <Link href={`/owner/pets/${appt.pet.id}`} className="text-brand-700 hover:underline">
-                  {appt.pet.name}
-                </Link>
-              </dd>
-            </div>
-            <div>
-              <dt className="text-muted">Clinic</dt>
-              <dd>
-                <Link href={`/clinics/${appt.clinic.slug}`} className="text-brand-700 hover:underline">
-                  {appt.clinic.name}
-                </Link>
-                {appt.clinic.phoneNumber && <span className="block text-muted">{appt.clinic.phoneNumber}</span>}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-muted">Veterinarian</dt>
-              <dd>{appt.vet?.name ?? "To be assigned"}</dd>
-            </div>
-            <div>
-              <dt className="text-muted">Reason</dt>
-              <dd className="whitespace-pre-line">{appt.reason}</dd>
-            </div>
-            {appt.cancellationReason && (
-              <div className="sm:col-span-2">
-                <dt className="text-muted">Cancellation reason</dt>
-                <dd>{appt.cancellationReason}</dd>
-              </div>
-            )}
-          </dl>
+        <div className="space-y-6 lg:col-span-2">
+          <Card>
+            <CardHeader title="Details" icon={CalendarClock} />
+            <DetailList
+              items={[
+                {
+                  label: "Pet",
+                  value: (
+                    <Link href={`/owner/pets/${appt.pet.id}`} className="font-medium text-brand-700 hover:underline">
+                      {appt.pet.name}
+                    </Link>
+                  ),
+                },
+                {
+                  label: "Clinic",
+                  value: (
+                    <>
+                      <Link href={`/clinics/${appt.clinic.slug}`} className="font-medium text-brand-700 hover:underline">
+                        {appt.clinic.name}
+                      </Link>
+                      {appt.clinic.phoneNumber && (
+                        <a href={`tel:${appt.clinic.phoneNumber}`} className="block text-muted hover:underline">
+                          {appt.clinic.phoneNumber}
+                        </a>
+                      )}
+                    </>
+                  ),
+                },
+                { label: "Veterinarian", value: appt.vet?.name ?? "To be assigned by the clinic" },
+                { label: "Status", value: label(appt.status) },
+                { label: "Reason", value: appt.reason },
+                ...(appt.cancellationReason ? [{ label: "Cancellation reason", value: appt.cancellationReason }] : []),
+              ]}
+            />
+          </Card>
 
           {active && (
-            <div className="mt-6 border-t border-line pt-4">
+            <Card>
+              <CardHeader
+                title="Change this appointment"
+                icon={Info}
+                description={`Online changes are possible up to ${OWNER_CHANGE_CUTOFF_HOURS} hours before the start time. A new time goes back to the clinic for confirmation.`}
+              />
               {changeable ? (
                 <ManageAppointment appointmentId={appt.id} clinicId={appt.clinic.id} />
               ) : (
                 <p className="text-sm text-muted">
-                  Changes can be made online up to {OWNER_CHANGE_CUTOFF_HOURS} hours before the appointment. Please
-                  call the clinic.
+                  It is now too late to change this appointment online. Please call the clinic
+                  {appt.clinic.phoneNumber ? ` on ${appt.clinic.phoneNumber}` : ""}.
                 </p>
               )}
-            </div>
+            </Card>
           )}
-        </Card>
+        </div>
 
         <Card>
-          <CardTitle>History</CardTitle>
-          <ol className="space-y-3 text-sm">
-            {appt.statusHistory.map((h, i) => (
-              <li key={i}>
-                <p className="font-medium">{label(h.toStatus)}</p>
-                <p className="text-muted">{formatDateTime(h.createdAt)}</p>
-                {h.reason && <p className="text-muted">{h.reason}</p>}
-              </li>
-            ))}
-          </ol>
+          <CardHeader title="History" icon={History} />
+          <StatusTimeline history={appt.statusHistory} />
         </Card>
       </div>
     </>

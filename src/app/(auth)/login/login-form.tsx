@@ -43,7 +43,7 @@ export function LoginForm({ next, notice }: { next?: string; notice?: string }) 
           <button
             type="button"
             onClick={() => setShowPassword((v) => !v)}
-            className="absolute inset-y-0 right-2 my-auto h-7 rounded px-2 text-xs text-brand-700 hover:bg-brand-50"
+            className="absolute inset-y-0 right-1.5 my-auto h-8 rounded-md px-2.5 text-xs font-medium text-brand-700 hover:bg-brand-50"
             aria-label={showPassword ? "Hide password" : "Show password"}
           >
             {showPassword ? "Hide" : "Show"}

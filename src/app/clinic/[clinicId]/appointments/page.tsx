@@ -1,12 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
+import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import { getActor } from "@/server/auth";
 import { listClinicAppointments } from "@/server/dal/appointments";
 import { hasClinicRole, type AppointmentStatus } from "@/server/permissions";
-import { Badge, Button, EmptyState, Input, PageHeader, Select, Table, Td, Th } from "@/components/ui";
-import { STATUS_TONE, formatTime, label } from "@/lib/format";
+import { Button, ButtonLink, EmptyState, Input, PageHeader, cx } from "@/components/ui";
+import { ClinicAgenda } from "@/components/clinic-agenda";
+import { label } from "@/lib/format";
 import { localToInstant, todayInSriLanka } from "@/lib/scheduling";
+import { longDate, shiftDate } from "@/lib/ui-dates";
 
 export const metadata: Metadata = { title: "Appointments" };
 
@@ -18,7 +22,8 @@ export default async function ClinicAppointmentsPage({
 }: PageProps<"/clinic/[clinicId]/appointments">) {
   const { clinicId } = await params;
   const sp = await searchParams;
-  const date = typeof sp.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(sp.date) ? sp.date : todayInSriLanka();
+  const today = todayInSriLanka();
+  const date = typeof sp.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(sp.date) ? sp.date : today;
   const status = STATUSES.find((s) => s === sp.status);
   const mine = sp.mine === "1";
 
@@ -32,77 +37,122 @@ export default async function ClinicAppointmentsPage({
   });
   if (!rows) notFound();
 
+  const base = `/clinic/${clinicId}/appointments`;
+  /** Builds a link to this page, keeping the current filters unless overridden. */
+  const href = (next: { date?: string; status?: string | null; mine?: boolean }) => {
+    const q = new URLSearchParams();
+    q.set("date", next.date ?? date);
+    const s = next.status === undefined ? status : next.status;
+    if (s) q.set("status", s);
+    if (next.mine ?? mine) q.set("mine", "1");
+    return `${base}?${q}`;
+  };
+
   return (
     <>
-      <PageHeader title="Appointments" description="Daily schedule. Choose a date or filter by status." />
+      <PageHeader title="Appointments" description="One day at a time. Choose a day, then filter by status." />
 
-      <form className="mb-4 flex flex-wrap items-end gap-3" role="search">
-        <div>
-          <label htmlFor="date" className="mb-1 block text-sm font-medium">
+      {/* Day navigation */}
+      <div className="mb-4 flex flex-col gap-3 rounded-xl border border-line bg-surface p-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center gap-2">
+          <ButtonLink href={href({ date: shiftDate(date, -1) })} variant="outline" size="sm" aria-label="Previous day">
+            <ChevronLeft aria-hidden="true" />
+          </ButtonLink>
+          <p className="min-w-0 text-center sm:min-w-56">
+            <span className="block text-sm font-semibold text-ink">{longDate(date)}</span>
+            {date === today && <span className="block text-xs font-medium text-brand-700">Today</span>}
+          </p>
+          <ButtonLink href={href({ date: shiftDate(date, 1) })} variant="outline" size="sm" aria-label="Next day">
+            <ChevronRight aria-hidden="true" />
+          </ButtonLink>
+          {date !== today && (
+            <ButtonLink href={href({ date: today })} variant="ghost" size="sm">
+              Today
+            </ButtonLink>
+          )}
+        </div>
+        {/* Jump to any date (works without JavaScript) */}
+        <form className="flex items-end gap-2" role="search" aria-label="Go to date">
+          <label htmlFor="date" className="sr-only">
             Date
           </label>
-          <Input id="date" name="date" type="date" defaultValue={date} />
-        </div>
-        <div>
-          <label htmlFor="status" className="mb-1 block text-sm font-medium">
-            Status
-          </label>
-          <Select id="status" name="status" defaultValue={status ?? ""}>
-            <option value="">All</option>
-            {STATUSES.map((s) => (
-              <option key={s} value={s}>
-                {label(s)}
-              </option>
-            ))}
-          </Select>
-        </div>
+          <Input id="date" name="date" type="date" defaultValue={date} className="h-8 w-auto" />
+          {status && <input type="hidden" name="status" value={status} />}
+          {mine && <input type="hidden" name="mine" value="1" />}
+          <Button type="submit" variant="outline" size="sm">
+            <CalendarDays aria-hidden="true" />
+            Go
+          </Button>
+        </form>
+      </div>
+
+      {/* Status filter */}
+      <nav aria-label="Filter by status" className="mb-4 flex flex-wrap items-center gap-2">
+        <FilterChip href={href({ status: null })} active={!status}>
+          All
+        </FilterChip>
+        {STATUSES.map((s) => (
+          <FilterChip key={s} href={href({ status: s })} active={status === s}>
+            {label(s)}
+          </FilterChip>
+        ))}
         {isVet && (
-          <label className="flex items-center gap-2 pb-2 text-sm">
-            <input type="checkbox" name="mine" value="1" defaultChecked={mine} /> Only mine
-          </label>
+          <FilterChip href={href({ mine: !mine })} active={mine} className="sm:ml-auto">
+            Only my appointments
+          </FilterChip>
         )}
-        <Button type="submit" variant="outline">
-          Show
-        </Button>
-      </form>
+      </nav>
 
       {rows.length === 0 ? (
-        <EmptyState title="No appointments for this day" />
+        <EmptyState
+          icon={CalendarDays}
+          title={status || mine ? "No appointments match these filters" : "No appointments on this day"}
+          action={
+            status || mine ? (
+              <ButtonLink href={`${base}?date=${date}`} variant="outline" size="sm">
+                Clear filters
+              </ButtonLink>
+            ) : undefined
+          }
+        />
       ) : (
-        <Table>
-          <thead>
-            <tr>
-              <Th>Time</Th>
-              <Th>Pet</Th>
-              <Th>Owner</Th>
-              <Th>Reason</Th>
-              <Th>Vet</Th>
-              <Th>Status</Th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-line">
-            {rows.map((a) => (
-              <tr key={a.id}>
-                <Td>
-                  <Link href={`/clinic/${clinicId}/appointments/${a.id}`} className="font-medium text-brand-700 hover:underline">
-                    {formatTime(a.startsAt)}
-                  </Link>
-                </Td>
-                <Td>
-                  {a.pet.name}
-                  <span className="block text-xs text-muted">{label(a.pet.species)}</span>
-                </Td>
-                <Td>{a.owner.name}</Td>
-                <Td className="max-w-xs truncate">{a.reason}</Td>
-                <Td>{a.vet?.name ?? <span className="text-muted">Unassigned</span>}</Td>
-                <Td>
-                  <Badge tone={STATUS_TONE[a.status]}>{label(a.status)}</Badge>
-                </Td>
-              </tr>
-            ))}
-          </tbody>
-        </Table>
+        <>
+          <p className="mb-2 text-xs text-muted" role="status">
+            {rows.length} appointment{rows.length === 1 ? "" : "s"}
+          </p>
+          <ClinicAgenda
+            items={rows}
+            hrefFor={(id) => `${base}/${id}`}
+            highlightVetId={isVet ? actor.userId : undefined}
+          />
+        </>
       )}
     </>
+  );
+}
+
+function FilterChip({
+  href,
+  active,
+  className,
+  children,
+}: {
+  href: string;
+  active: boolean;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <Link
+      href={href}
+      aria-current={active ? "true" : undefined}
+      className={cx(
+        "inline-flex h-8 items-center rounded-full px-3 text-sm font-medium transition-colors",
+        active ? "bg-brand-600 text-white" : "border border-line-strong/50 bg-surface text-ink hover:bg-subtle",
+        className,
+      )}
+    >
+      {children}
+    </Link>
   );
 }

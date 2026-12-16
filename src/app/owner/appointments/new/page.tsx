@@ -14,7 +14,8 @@ export default async function NewAppointmentPage({ searchParams }: PageProps<"/o
     <>
       <PageHeader
         title="Book an appointment"
-        description="Choose a pet, a clinic and a free time. The clinic will confirm your request."
+        eyebrow="Appointments"
+        description="Three short steps: who is coming, when, and why."
       />
       {pets.length === 0 ? (
         <EmptyState
@@ -23,7 +24,7 @@ export default async function NewAppointmentPage({ searchParams }: PageProps<"/o
           action={<ButtonLink href="/owner/pets/new">Add a pet</ButtonLink>}
         />
       ) : (
-        <Card className="max-w-3xl">
+        <Card className="max-w-3xl p-6">
           <BookingForm
             pets={pets.map((p) => ({ id: p.id, name: p.name }))}
             clinics={clinics.map((c) => ({ id: c.id, name: c.name, city: c.city }))}

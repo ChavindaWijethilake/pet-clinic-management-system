@@ -10,10 +10,9 @@ export default async function RegisterPage() {
 
   return (
     <>
-      <h1 className="mb-1 text-xl font-semibold text-ink">Create a pet owner account</h1>
+      <h1 className="mb-1 font-display text-2xl font-semibold tracking-tight text-ink">Create a pet owner account</h1>
       <p className="mb-6 text-sm text-muted">
-        One account lets you manage all your pets and book at any participating clinic. Clinic staff
-        accounts are created by their clinic administrator.
+        One account lets you manage all your pets and book at any participating clinic.
       </p>
       <RegisterForm />
     </>
