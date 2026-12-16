@@ -109,3 +109,73 @@ body {
   .result-in { animation: none; opacity: 1; }
   .live-dot { animation: none; }
 }
+
+/* ---------------------------------------------------------------------------
+   Home page: pet line-up, clinic schedule preview, sign-up banner
+   --------------------------------------------------------------------------- */
+
+/* Pets hop up onto the line one after another when the section comes into view */
+.lineup-art { opacity: 0; transform: translateY(28px); }
+.lineup-tag { opacity: 0; transform: translateY(8px); }
+[data-in-view="true"] .lineup-art {
+  animation: pet-arrive 0.7s cubic-bezier(0.3, 1.4, 0.5, 1) calc(var(--i) * 0.15s) forwards;
+}
+[data-in-view="true"] .lineup-tag {
+  animation: rise-in 0.5s ease-out calc(0.35s + var(--i) * 0.15s) forwards;
+}
+@keyframes pet-arrive {
+  from { opacity: 0; transform: translateY(28px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Small idle movements, so the pets feel alive without demanding attention */
+.pet-art .pet-tail, .pet-art .pet-head, .pet-art .pet-eyes, .pet-art .pet-ear { transform-box: fill-box; }
+.pet-tail-dog { transform-origin: 0% 100%; animation: wag 0.5s ease-in-out infinite alternate; }
+.pet-tail-cat { transform-origin: 0% 100%; animation: swish 3.2s ease-in-out infinite; }
+.pet-tail-bird { transform-origin: 50% 0%; animation: swish 4s ease-in-out infinite; }
+.pet-eyes { transform-origin: center; animation: blink 5s infinite; }
+.pet-head-cat .pet-eyes { animation-delay: 1.7s; }
+.pet-head-rabbit .pet-eyes { animation-delay: 3.1s; }
+.pet-head-bird .pet-eyes { animation-delay: 0.9s; }
+.pet-ear { transform-origin: 50% 100%; animation: ear-twitch 4.5s ease-in-out infinite; }
+.pet-head-bird { transform-origin: 50% 100%; animation: head-tilt 3.6s ease-in-out infinite; }
+@keyframes wag { from { transform: rotate(-14deg); } to { transform: rotate(10deg); } }
+@keyframes swish { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-9deg); } }
+@keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
+@keyframes ear-twitch { 0%, 80%, 100% { transform: rotate(0); } 85% { transform: rotate(14deg); } 90% { transform: rotate(-4deg); } }
+@keyframes head-tilt { 0%, 60%, 100% { transform: rotate(0); } 70%, 85% { transform: rotate(-10deg); } }
+
+/* Hovering a pet makes it hop */
+.lineup-pet:hover .pet-art { animation: hop 0.55s cubic-bezier(0.3, 0.7, 0.4, 1); }
+@keyframes hop {
+  0%, 100% { transform: translateY(0); }
+  40% { transform: translateY(-14px); }
+  70% { transform: translateY(2px); }
+}
+
+/* Schedule preview: rows arrive, then pending requests are confirmed one by one */
+.schedule-row { opacity: 0; transform: translateX(-10px); }
+[data-in-view="true"] .schedule-row {
+  animation: row-in 0.45s ease-out calc(var(--i) * 0.12s) forwards;
+}
+@keyframes row-in { to { opacity: 1; transform: none; } }
+.status-confirmed { opacity: 0; transform: scale(0.85); }
+[data-in-view="true"] .status-pending { animation: fade-out 0.25s ease-in calc(1s + var(--i) * 0.6s) forwards; }
+[data-in-view="true"] .status-confirmed { animation: pop-in 0.35s cubic-bezier(0.3, 1.5, 0.5, 1) calc(1.15s + var(--i) * 0.6s) forwards; }
+@keyframes fade-out { to { opacity: 0; transform: scale(0.85); } }
+@keyframes pop-in { to { opacity: 1; transform: scale(1); } }
+
+/* Sign-up banner: a cat looks over the edge */
+.peek-cat { transform: translateY(40%); transition: transform 0.5s cubic-bezier(0.3, 1.4, 0.5, 1); }
+[data-in-view="true"] .peek-cat { transform: translateY(0); transition-delay: 0.3s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .lineup-art, .lineup-tag, .schedule-row, .status-confirmed, .peek-cat {
+    animation: none !important;
+    transition: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .status-pending { display: none; }
+  .pet-art *, .lineup-pet:hover .pet-art { animation: none !important; }
+}
