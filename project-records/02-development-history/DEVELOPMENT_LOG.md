@@ -4,6 +4,18 @@ One entry per meaningful piece of work, newest first. Each entry uses the same f
 
 ---
 
+## 2026-12-16 — Full codebase audit (no database used)
+
+- **Reason:** Feature-by-feature gap analysis and database-readiness check before the student sets up a database.
+- **Files:** Created `FEATURE_IMPLEMENTATION_MATRIX.md`, `CODEBASE_REVIEW.md`, `SECURITY_REVIEW.md`, `DATABASE_READINESS_REVIEW.md`. Updated `BUGS_AND_ISSUES.md`, `TESTING_HISTORY.md`, `IMPLEMENTATION_PROGRESS.md`, `NEXT_STEPS.md`, `MANUAL_ACTIONS_REQUIRED.md` (setup order corrected), `06-handover/*`. No application code changed.
+- **Implemented:** Static review of configuration, routes, Server Actions, route handlers, data access layer, permissions, schema and migration, notifications, routing, AI and tests.
+- **Tested:** Database-free commands only (unit tests, integration tests and `prisma validate` with all database variables unset). They reproduced AUD-01, AUD-02 and AUD-03.
+- **Findings:** 13 (2 High, 4 Medium, 7 Low). No finding allows one user to see another user's or another clinic's records.
+- **Commit:** Branch `docs/codebase-audit`.
+- **Student action:** Follow the corrected setup order; decide AUD-04 (password reset) and AUD-05 (slot capacity).
+
+---
+
 ## 2026-12-16 — Project records and report workspace
 
 - **Reason:** Keep an accurate, continuously updated record of the project, the student's own tasks and the report material.
